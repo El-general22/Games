@@ -22,11 +22,12 @@ A multiplayer charades game with Egyptian movie titles, played on everyone's pho
 1. Authentication → Sign-in method → enable **Anonymous**.
 2. Realtime Database → Rules → paste the contents of `bedoun-kalam/database.rules.json` → Publish.
    Only the actor can read their own current movie (`rooms/{code}/secret/{uid}`).
-3. Authentication → Settings → Authorized domains → add `el-general22.github.io`.
+3. Authentication → Settings → Authorized domains → add `games.consult-gherio.fr`.
 
 ### Hosting
 GitHub Pages: Settings → Pages → Deploy from a branch → pick the branch and `/ (root)`.
-The game is then at `https://el-general22.github.io/Games/bedoun-kalam/`.
+Custom domain: `games.consult-gherio.fr` (the `CNAME` file at the repo root; don't delete it).
+The game is at `https://games.consult-gherio.fr/bedoun-kalam/` (the bare domain redirects there).
 
 ### Testing locally without Firebase
 Serve the folder (`python3 -m http.server`) and open `http://localhost:8000/bedoun-kalam/?local=1` in several tabs of the same browser.
