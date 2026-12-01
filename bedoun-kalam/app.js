@@ -42,7 +42,7 @@ function ring() {
 function board(title) {
   const ps = players().sort((a, b) => (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name, "ar"));
   const max = Math.max(1, ...ps.map(p => p.score || 0));
-  return `<section class="panel"><h3>${title}</h3><ol class="lb">${ps.map((p, k) => `<li><span class="rk">${k + 1}</span><div><div class="nm">${esc(p.name)}${p.id === me ? " (إنت)" : ""}${p.id === pub.actorUid && pub.status !== "lobby" && pub.status !== "over" ? " 🎬" : ""}</div><div class="sub">${p.got ? `وصّل ${filmLabel(p.got)} وهو بيمثّل` : "لسه موصّلش أفلام"}</div><div class="meter"><i style="width:${(p.score || 0) / max * 100}%"></i></div></div><span class="pt">${p.score || 0}</span></li>`).join("")}</ol></section>`;
+  return `<section class="panel"><h3>${title}</h3><ol class="lb">${ps.map((p, k) => `<li><span class="rk">${k + 1}</span><div><div class="nm">${esc(p.name)}${p.id === me ? " (إنت)" : ""}${p.id === pub.actorUid && pub.status !== "lobby" && pub.status !== "over" ? " 🎬" : ""}</div><div class="sub">${p.score ? `عرف ${filmLabel(p.score)}` : "لسه ماعرفش أفلام"}${p.got ? ` · وصّل ${filmLabel(p.got)} وهو بيمثّل` : ""}</div><div class="meter"><i style="width:${(p.score || 0) / max * 100}%"></i></div></div><span class="pt">${p.score || 0}</span></li>`).join("")}</ol></section>`;
 }
 function log() {
   const l = Object.values(pub?.log || {}).sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -75,8 +75,9 @@ const V = {
     <section class="panel"><h3>إزاي بنلعب؟</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px">
     <li>كل دور واحد بيمثّل، واسم الفيلم بيظهر على موبايله هو بس.</li>
     <li>يمثّل بإيده من غير ولا كلمة: عدد الكلمات، كل كلمة بمقاطعها، ومن غير ما يشاور على حاجة مكتوبة.</li>
-    <li>الباقي يقولوا بصوت عالي. أول واحد يقول الاسم صح، الممثل يدوس على اسمه وياخد نقطة.</li>
-    <li>لو الفيلم صعب، الممثل يفوّته وياخد غيره. لما الوقت يخلص يظهر الترتيب وييجي الدور على اللي بعده.</li>
+    <li>الباقي يقولوا بصوت عالي. أول واحد يقول الاسم صح، الممثل يدوس على اسمه وياخد نقطة، والدور يخلص على طول.</li>
+    <li>لو الفيلم صعب، الممثل يفوّته وياخد غيره. لو الوقت خلص ومحدش عرف، الدور بيخلص من غير نقط.</li>
+    <li>بعد كل دور يظهر الترتيب وييجي الدور على اللي بعده.</li>
     <li>اللي يعرف أكتر أفلام في الآخر يكسب.</li></ol></section></div>`;
   },
 
@@ -102,17 +103,18 @@ const V = {
         <div class="wait"><div class="big">${esc(nameOf(pub.actorUid))} بيمثّل دلوقتي</div><p>بص عليه وقول اسم الفيلم بصوت عالي</p>
         ${strip('<span aria-label="مخفي">؟ ؟ ؟</span>', n)}<p class="hint">${wordLabel(n)}</p>${ring()}
         <p class="hint">نقطك لحد دلوقتي: <b>${pub.players?.[me]?.score || 0}</b></p></div>`);
-    return `<div class="stage two">${card}<div style="display:grid;gap:20px">${board("الترتيب")}<section class="panel"><h3>الدور ده</h3>${log()}</section></div></div>`;
+    return `<div class="stage two">${card}<div style="display:grid;gap:20px">${board("الترتيب")}${pub.log ? `<section class="panel"><h3>اتفوّت في الدور ده</h3>${log()}</section>` : ""}</div></div>`;
   },
 
   board: () => {
-    const got = Object.values(pub.log || {}).filter(l => l.by).length;
+    const r = pub.result || {}, skipped = Object.values(pub.log || {}).filter(l => !l.by).length;
     const ps = players(), last = pub.turnNo >= total();
     const nx = ps.length ? ps[pub.turnNo % ps.length] : null;
     const canNext = isBoss() || nx?.id === me;
-    return `<div class="stage two">${shell(`${logo("الوقت خلص!")}
-    <div class="wait"><div class="big">${esc(nameOf(pub.actorUid))} وصّل ${filmLabel(got)}</div>
-    <div style="text-align:start">${log()}</div>
+    return `<div class="stage two">${shell(`${logo(r.by ? "عرفوها!" : "الوقت خلص!")}
+    <div class="wait"><div class="big">${r.by ? `${esc(nameOf(r.by))} عرف الفيلم 🎉` : "محدش عرف الفيلم"}</div>
+    ${r.m ? `${strip(esc(r.m), 0)}<p class="hint">${r.by ? `${esc(nameOf(pub.actorUid))} وصّله` : "ده كان الفيلم"}</p>` : ""}
+    ${skipped ? `<details style="text-align:start"><summary class="hint">اتفوّت ${filmLabel(skipped)} في الدور ده</summary>${log()}</details>` : ""}
     ${last ? `<p style="margin-top:18px">ده كان آخر دور!</p>` : `<p style="margin-top:18px">الدور الجاي على <b>${esc(nx?.name)}</b>${nx?.id === me ? " (إنت)" : ""}</p>`}
     ${canNext ? `<button class="btn green" data-a="next" style="width:100%">${last ? "شوف مين كسب" : "الدور الجاي"}</button>` : `<p class="hint">مستنيين ${esc(nameOf(pub.host))} أو ${esc(nx?.name)} يكمّلوا</p>`}</div>`)}
     ${board(`الترتيب بعد الدور ${pub.turnNo}`)}</div>`;
@@ -138,7 +140,7 @@ function render() {
 function tickTimers() {
   if (!pub || pub.status !== "turn") return;
   document.querySelectorAll("[data-timer]").forEach(t => { t.outerHTML = ring(); });
-  if (db.now() >= pub.endsAt) endTurn();
+  if (db.now() >= pub.endsAt + (pub.actorUid === me ? 0 : 4000)) endTurn();
 }
 
 // ---------- actions ----------
@@ -200,7 +202,7 @@ const A = {
   set() { db.update(R("pub/settings"), { turnSec: +document.getElementById("ts").value, rounds: +document.getElementById("rs").value }); },
   kick(id) { db.update(R("pub/players"), { [id]: null }); },
   start() {
-    const ps = players(), ch = { status: "ready", turnNo: 1, actorUid: ps[0].id, log: null, endsAt: null, curWords: null };
+    const ps = players(), ch = { status: "ready", turnNo: 1, actorUid: ps[0].id, log: null, result: null, endsAt: null, curWords: null };
     ps.forEach(p => { ch[`players/${p.id}/score`] = 0; ch[`players/${p.id}/got`] = 0; });
     db.update(R("pub"), ch);
   },
@@ -214,18 +216,23 @@ const A = {
   next() {
     if (pub.status === "board" && pub.turnNo >= total()) { db.update(R("pub"), { status: "over" }); return; }
     const ps = players(), t = pub.turnNo + 1;
-    db.update(R("pub"), { status: "ready", turnNo: t, actorUid: ps[(t - 1) % ps.length].id, log: null, endsAt: null, curWords: null });
+    db.update(R("pub"), { status: "ready", turnNo: t, actorUid: ps[(t - 1) % ps.length].id, log: null, result: null, endsAt: null, curWords: null });
   },
-  again() { db.update(R("pub"), { status: "lobby", turnNo: 0, log: null, endsAt: null, curWords: null, actorUid: null }); },
+  again() { db.update(R("pub"), { status: "lobby", turnNo: 0, log: null, result: null, endsAt: null, curWords: null, actorUid: null }); },
   leave() { leave(); },
 };
 
 function resolve(by) {
   if (pub.actorUid !== me || pub.status !== "turn" || mySecret == null || db.now() >= pub.endsAt) return;
-  const cur = mySecret, { i, reset } = pickMovie([cur]);
-  const ch = { [`pub/log/${db.key()}`]: { m: MOVIES[cur], by, t: NOW }, [`pub/used/${cur}`]: true, "pub/curWords": words(MOVIES[i]), [`secret/${me}`]: { i } };
+  const cur = mySecret;
+  if (by) {
+    db.update(`rooms/${code}`, { [`pub/used/${cur}`]: true, "pub/status": "board", "pub/result": { m: MOVIES[cur], by },
+      [`pub/players/${by}/score`]: INC(1), [`pub/players/${me}/got`]: INC(1) });
+    return;
+  }
+  const { i, reset } = pickMovie([cur]);
+  const ch = { [`pub/log/${db.key()}`]: { m: MOVIES[cur], by: null, t: NOW }, [`pub/used/${cur}`]: true, "pub/curWords": words(MOVIES[i]), [`secret/${me}`]: { i } };
   if (reset) ch["pub/used"] = { [cur]: true };
-  if (by) { ch[`pub/players/${by}/score`] = INC(1); ch[`pub/players/${me}/got`] = INC(1); }
   mySecret = i;
   db.update(`rooms/${code}`, ch);
   app.querySelector(".movie")?.classList.add("flash");
@@ -234,7 +241,9 @@ let ending = false;
 function endTurn() {
   if (ending || pub.status !== "turn") return;
   ending = true;
-  db.update(R("pub"), { status: "board" }).finally(() => setTimeout(() => { ending = false; }, 1500));
+  const ch = { status: "board" };
+  if (pub.actorUid === me && mySecret != null) ch.result = { m: MOVIES[mySecret], by: null };
+  db.update(R("pub"), ch).finally(() => setTimeout(() => { ending = false; }, 1500));
 }
 function buzz() {
   try { navigator.vibrate?.(300); } catch {}

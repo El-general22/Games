@@ -6,7 +6,7 @@ A multiplayer charades game with Egyptian movie titles, played on everyone's pho
 
 - One player creates a room and shares the 5-letter code (or the link shown in the lobby).
 - Each turn, the movie title appears only on the actor's phone, along with the number of words. Everyone else sees the timer and blank word boxes.
-- The actor taps the name of whoever guesses right. That player gets 1 point. The actor can skip a hard movie.
+- The actor taps the name of whoever guesses right. That player gets 1 point and the turn ends right away. The actor can skip a hard movie; if time runs out, nobody scores and the movie is revealed.
 - After each turn everyone sees the turn summary and the leaderboard. The most correct guesses wins.
 
 ### Files
@@ -15,7 +15,7 @@ A multiplayer charades game with Egyptian movie titles, played on everyone's pho
 | `bedoun-kalam/index.html`, `style.css` | Page and styling |
 | `bedoun-kalam/app.js` | Game logic and screens |
 | `bedoun-kalam/db.js` | Firebase Realtime Database + anonymous auth (and a `?local=1` test mode) |
-| `bedoun-kalam/movies.js` | The movie list. Add or remove titles freely |
+| `bedoun-kalam/movies.js` | 500 Egyptian movies (1990–2026). Add or remove titles freely |
 | `bedoun-kalam/database.rules.json` | Security rules to paste into Firebase |
 
 ### Firebase setup
@@ -26,7 +26,7 @@ A multiplayer charades game with Egyptian movie titles, played on everyone's pho
 
 ### Hosting
 GitHub Pages: Settings → Pages → Deploy from a branch → pick the branch and `/ (root)`.
-The game is then at `https://el-general22.github.io/games/bedoun-kalam/`.
+The game is then at `https://el-general22.github.io/Games/bedoun-kalam/`.
 
 ### Testing locally without Firebase
 Serve the folder (`python3 -m http.server`) and open `http://localhost:8000/bedoun-kalam/?local=1` in several tabs of the same browser.
