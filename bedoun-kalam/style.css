@@ -1,0 +1,83 @@
+
+/* VOICE occasion: a party game night with friends
+   IDEA the physical "بدون كلام" card: red curtain frame, white ticket, star rows, coloured strip
+   PICTURE the card itself, drawn large, carrying the movie title on the blue film strip
+   COLOUR curtain red ground, white ticket, film blue, accents green/orange/yellow from the card
+   TYPE Lalezar display + Cairo text
+   LAYOUT one phone-sized column centred; on laptop the card sits beside the scoreboard */
+:root{color-scheme:light;--red:#c8102e;--deep:#6e0a16;--ink:#1d1d1f;--paper:#fffdf8;--blue:#1e9fe0;--green:#1f8f3a;--orange:#f2a516;--rred:#d9262c;--star:#d71920;--muted:#6b6b70;--line:#e9e2d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 18px,rgba(255,255,255,.04) 18px 36px);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;color:#fff;font-size:14px}
+.top button{font:600 13px Cairo,sans-serif;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;cursor:pointer}
+.err{background:#fff0f0;color:#a10e1c;border-radius:10px;padding:8px 12px;margin-top:10px;font-weight:600}
+.players span.off{opacity:.45}
+.players .x{border:0;background:none;color:var(--rred);font-weight:800;cursor:pointer;padding:0 0 0 4px}
+.sub{font-size:13px;color:var(--muted);font-weight:600}
+.flash{animation:fl .6s}@keyframes fl{from{transform:scale(1.04)}to{transform:none}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
+.steps button{font:600 13px Cairo,sans-serif;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;cursor:pointer}
+.steps button[aria-current=true]{background:#fff;color:var(--deep)}
+.note{color:#ffd9de;font-size:13px;text-align:center;margin:0 0 14px}
+.stage{display:grid;gap:20px;align-items:start}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.card{background:var(--red);border-radius:22px;padding:14px;box-shadow:0 10px 0 rgba(0,0,0,.25);position:relative}
+.ticket{background:var(--paper);border-radius:14px;position:relative;padding:18px 46px 22px;min-height:420px;display:flex;flex-direction:column}
+.ticket::before,.ticket::after{content:"";position:absolute;top:24px;bottom:24px;width:12px;background:radial-gradient(circle at 0 50%,var(--red) 6px,transparent 6.5px) 0 0/12px 16px repeat-y}
+.ticket::before{right:-1px;transform:scaleX(-1)}
+.ticket::after{left:-1px}
+.stars{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;color:var(--star);font-size:15px;line-height:1}
+.stars.r{right:18px}.stars.l{left:18px}
+.logo{font-family:Lalezar,Cairo,sans-serif;color:var(--red);text-align:center;font-size:44px;line-height:1;margin:6px 0 10px;position:relative;padding-top:16px}
+.logo::before{content:"";position:absolute;top:0;left:50%;width:64px;height:14px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,var(--red) 0 2px,transparent 2px 14px)}
+.logo small{display:block;font-size:15px;color:var(--muted);font-family:Cairo,sans-serif;font-weight:600;margin-top:4px}
+h2{font:400 30px/1.1 Lalezar,Cairo,sans-serif;margin:4px 0 12px;color:var(--ink)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:16px Cairo,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;font:800 17px Cairo,sans-serif;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.blue{background:var(--blue)}.btn.green{background:var(--green)}.btn.orange{background:var(--orange);color:#2a1a00}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px}
+.strip{display:flex;align-items:center;gap:12px;margin:6px 0}
+.strip .bar{flex:1;border-radius:4px;padding:10px 16px;color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.strip svg{width:30px;height:30px;flex:none}
+.movie{font:400 clamp(34px,7vw,52px)/1.15 Lalezar,Cairo,sans-serif;text-align:center;padding:22px 16px;border-radius:6px}
+.words{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.words span{background:rgba(255,255,255,.25);border-radius:99px;padding:2px 12px;font:600 14px Cairo,sans-serif}
+.timer{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 4px}
+.timer svg{width:86px;height:86px}
+.timer b{font:400 34px Lalezar,Cairo,sans-serif;font-variant-numeric:tabular-nums}
+.who{font-weight:800;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:1 1 110px;min-height:46px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font:800 16px Cairo,sans-serif;cursor:pointer}
+.chip:hover{background:#eaf6ee}
+.panel{background:var(--paper);border-radius:18px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.panel h3{font:400 24px Lalezar,Cairo,sans-serif;margin:0 0 10px}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.lb .rk{font:400 22px Lalezar,Cairo,sans-serif;text-align:center;color:var(--muted)}
+.lb li:first-child{border-color:var(--orange);background:#fff7e3}
+.lb li:first-child .rk{color:var(--orange)}
+.lb .nm{font-weight:800}
+.lb .meter{height:6px;border-radius:9px;background:#f0ebe2;margin-top:4px;overflow:hidden}
+.lb .meter i{display:block;height:100%;background:var(--green)}
+.lb .pt{font:400 26px Lalezar,Cairo,sans-serif;white-space:nowrap}
+.log{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.log .skip{color:var(--muted);text-decoration:line-through}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.players span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700}
+.players span.me{border-color:var(--blue);color:var(--blue)}
+.code{font:400 40px Lalezar,Cairo,sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border:2px dashed var(--red);border-radius:14px;padding:6px;color:var(--red)}
+.wait{text-align:center;padding:26px 10px}
+.wait .big{font:400 34px/1.2 Lalezar,Cairo,sans-serif}
+.hint{font-size:14px;color:var(--muted);text-align:center;margin:8px 0 0}
+.persp{display:flex;gap:6px;margin-bottom:10px}
+.persp button{flex:1;font:700 14px Cairo,sans-serif;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px;cursor:pointer}
+.persp button[aria-pressed=true]{border-color:var(--blue);background:#e8f5fd;color:#0b6aa0}
+.crown{font-size:52px;text-align:center;line-height:1}
+@media(max-width:480px){.ticket{padding:16px 34px 20px}.stars.r{right:10px}.stars.l{left:10px}.stars{font-size:12px}.logo{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

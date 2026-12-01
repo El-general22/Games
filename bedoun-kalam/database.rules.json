@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".validate": "$code.length >= 4 && $code.length <= 6",
+        "pub": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        "secret": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}
