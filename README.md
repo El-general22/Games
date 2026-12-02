@@ -8,6 +8,7 @@ A multiplayer charades game with Egyptian movie titles, played on everyone's pho
 - Each turn, the movie title appears only on the actor's phone, along with the number of words. Everyone else sees the timer and blank word boxes.
 - The actor taps the name of whoever guesses right. That player gets 1 point and the turn ends right away. The actor can skip a hard movie; if time runs out, nobody scores and the movie is revealed.
 - After each turn everyone sees the turn summary and the leaderboard. The most correct guesses wins.
+- Up to 20 players per room. In the lobby the room owner picks **individual** or **team** mode. In team mode, players are split randomly into 2–4 colour teams (reshuffle any time before starting). Teams take turns; one member acts, only their team guesses, and a correct guess scores for the team. Acting rotates through each team's members.
 
 ### Files
 | File | What it does |
