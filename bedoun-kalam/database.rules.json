@@ -14,6 +14,28 @@
           }
         }
       }
+    },
+    "wolves": {
+      "$code": {
+        ".validate": "$code.length >= 4 && $code.length <= 6",
+        "pub": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          "host": {
+            ".validate": "!data.exists() || data.val() === newData.val()"
+          }
+        },
+        "master": {
+          ".read": "auth != null && auth.uid === root.child('wolves').child($code).child('pub/host').val()",
+          ".write": "auth != null && (auth.uid === root.child('wolves').child($code).child('pub/host').val() || auth.uid === newData.parent().child('pub/host').val())"
+        },
+        "secret": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === root.child('wolves').child($code).child('pub/host').val()"
+          }
+        }
+      }
     }
   }
 }
