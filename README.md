@@ -1,18 +1,18 @@
 # Games
 
-Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. Both games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`.
+Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. Both games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou has its own stylesheet.
 
-## الديابة (`el-dyaba/`)
+## Loup-Garou (`loup-garou/`)
 
-A hidden-role werewolf game led by a narrator.
+A hidden-role werewolf game led by a narrator ("meneur"), entirely in French.
 
-- The narrator creates the room ("أنا الراوي") and does not play. Players join with the code (5–20 players).
-- In the lobby the narrator picks the number of wolves (a suggestion is shown) and the optional roles: العرّاف (checks one person a night), الدكتور (protects one person a night, not the same person twice in a row), الصياد (takes someone with them when they die). They also choose whether a dead player's role is revealed.
-- Each player's role is secret on their own phone, behind a "tap to see" card. Wolves see their fellow wolves. The seer's card keeps a record of their checks.
-- The narrator's phone shows a step-by-step script: what to say aloud at each step, and buttons to record what the wolves, doctor and seer pointed at. It also shows every player's role and whether they're alive, the full rules, and a private log of what happened. Night order: everyone sleeps, wolves, doctor, seer, dawn. Dead roles are still called so nobody can tell.
-- Day: the morning news shows on every phone. The narrator starts a discussion timer, players vote from their phones, and the narrator sees the live tally and removes the top choice (or nobody).
+- The narrator creates the game ("Je suis le meneur") and does not play. Players join with the code (5–20 players).
+- In the lobby the narrator picks the number of wolves (a suggestion is shown) and the optional roles: Voyante (checks one player a night), Protecteur (protects one player a night, never the same one twice in a row), Chasseur (takes someone with them when they die). They also choose whether a dead player's role is revealed.
+- Each player's role is secret on their own phone, behind a "tap to see" card. Wolves see their fellow wolves. The Voyante's card keeps a record of her checks.
+- The narrator's phone shows a step-by-step script: the line to say aloud at each step ("À dire : …"), and buttons to record what the wolves, Protecteur and Voyante pointed at. It also shows every player's role and whether they're alive, the full rules, and a private log. Night order: the village sleeps, wolves, Protecteur, Voyante, dawn. Dead roles are still called so nobody can tell.
+- Day: the morning news shows on every phone. The narrator starts a discussion timer, players vote from their phones, and the narrator sees the live tally and eliminates the top choice (or nobody).
 - The win is checked after every death. At the end everyone sees the real roles and the story of the game.
-- Only the narrator can read `wolves/{code}/master` (all roles and night choices), and only the narrator can write each player's `secret`.
+- Data lives under `wolves/{code}`. Only the narrator can read `wolves/{code}/master` (all roles and night choices), and only the narrator can write each player's `secret`.
 
 ## بدون كلام (`bedoun-kalam/`)
 
@@ -46,7 +46,7 @@ A multiplayer charades game with Egyptian movies, plays, songs and TV series, pl
 ### Hosting
 GitHub Pages: Settings → Pages → Deploy from a branch → pick the branch and `/ (root)`.
 Custom domain: `games.consult-gherio.fr` (the `CNAME` file at the repo root; don't delete it).
-The games are at `https://games.consult-gherio.fr/bedoun-kalam/` and `https://games.consult-gherio.fr/el-dyaba/`; the bare domain shows a menu of both.
+The games are at `https://games.consult-gherio.fr/bedoun-kalam/` and `https://games.consult-gherio.fr/loup-garou/`; the bare domain shows a menu of both.
 
 ### Testing locally without Firebase
-Serve the folder (`python3 -m http.server`) and open `http://localhost:8000/bedoun-kalam/?local=1` (or `/el-dyaba/?local=1`) in several tabs of the same browser.
+Serve the folder (`python3 -m http.server`) and open `http://localhost:8000/bedoun-kalam/?local=1` (or `/loup-garou/?local=1`) in several tabs of the same browser.

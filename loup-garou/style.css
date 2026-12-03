@@ -1,0 +1,129 @@
+/* Loup-Garou: ticket card, night palette (midnight frame, moon gold, wolf red). Lilita One display + Nunito text. Self-contained. */
+:root{color-scheme:light;--red:#c8102e;--deep:#6e0a16;--ink:#1d1d1f;--paper:#fffdf8;--blue:#1e9fe0;--green:#1f8f3a;--orange:#f2a516;--rred:#d9262c;--star:#d71920;--muted:#6b6b70;--line:#e9e2d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 18px,rgba(255,255,255,.04) 18px 36px);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;color:#fff;font-size:14px}
+.top button{font:600 13px Nunito,sans-serif;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;cursor:pointer}
+.err{background:#fff0f0;color:#a10e1c;border-radius:10px;padding:8px 12px;margin-top:10px;font-weight:600}
+.players span.off{opacity:.45}
+.players .x{border:0;background:none;color:var(--rred);font-weight:800;cursor:pointer;padding:0 0 0 4px}
+.sub{font-size:13px;color:var(--muted);font-weight:600}
+.flash{animation:fl .6s}@keyframes fl{from{transform:scale(1.04)}to{transform:none}}
+.note{color:#ffd9de;font-size:13px;text-align:center;margin:0 0 14px}
+.stage{display:grid;gap:20px;align-items:start}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.card{background:var(--red);border-radius:22px;padding:14px;box-shadow:0 10px 0 rgba(0,0,0,.25);position:relative}
+.ticket{background:var(--paper);border-radius:14px;position:relative;padding:18px 46px 22px;min-height:420px;display:flex;flex-direction:column}
+.ticket::before,.ticket::after{content:"";position:absolute;top:24px;bottom:24px;width:12px;background:radial-gradient(circle at 0 50%,var(--red) 6px,transparent 6.5px) 0 0/12px 16px repeat-y}
+.ticket::before{right:-1px;transform:scaleX(-1)}
+.ticket::after{left:-1px}
+.logo{font-family:"Lilita One",Nunito,sans-serif;color:var(--red);text-align:center;font-size:44px;line-height:1;margin:6px 0 10px;position:relative;padding-top:16px}
+.logo::before{content:"";position:absolute;top:0;left:50%;width:64px;height:14px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,var(--red) 0 2px,transparent 2px 14px)}
+.logo small{display:block;font-size:15px;color:var(--muted);font-family:Nunito,sans-serif;font-weight:600;margin-top:4px}
+h2{font:400 30px/1.1 "Lilita One",Nunito,sans-serif;margin:4px 0 12px;color:var(--ink)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;font:800 17px Nunito,sans-serif;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.blue{background:var(--blue)}.btn.green{background:var(--green)}.btn.orange{background:var(--orange);color:#2a1a00}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px}
+.timer{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 4px}
+.timer svg{width:86px;height:86px}
+.timer b{font:400 34px "Lilita One",Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.who{font-weight:800;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:1 1 110px;min-height:46px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green);font:800 16px Nunito,sans-serif;cursor:pointer}
+.chip:hover{background:#eaf6ee}
+.panel{background:var(--paper);border-radius:18px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.panel h3{font:400 24px "Lilita One",Nunito,sans-serif;margin:0 0 10px}
+.log{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.log .skip{color:var(--muted);text-decoration:line-through}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.players span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700}
+.players span.me{border-color:var(--blue);color:var(--blue)}
+.code{font:400 40px "Lilita One",Nunito,sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border:2px dashed var(--red);border-radius:14px;padding:6px;color:var(--red)}
+.wait{text-align:center;padding:26px 10px}
+.wait .big{font:400 34px/1.2 "Lilita One",Nunito,sans-serif}
+.hint{font-size:14px;color:var(--muted);text-align:center;margin:8px 0 0}
+.persp{display:flex;gap:6px;margin-bottom:10px}
+.persp button{flex:1;font:700 14px Nunito,sans-serif;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px;cursor:pointer}
+.persp button[aria-pressed=true]{border-color:var(--blue);background:#e8f5fd;color:#0b6aa0}
+.crown{font-size:52px;text-align:center;line-height:1}
+@media(max-width:480px){.ticket{padding:16px 34px 20px}.stars.r{right:10px}.stars.l{left:10px}.stars{font-size:12px}.logo{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:520px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tag{display:inline-block;border-radius:6px;padding:0 10px;font-family:Nunito,sans-serif;font-weight:800;font-size:.8em;line-height:1.7;vertical-align:middle;white-space:nowrap}
+.btn.big{width:100%;min-height:64px;font-size:22px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.timer.big{margin:16px auto}.timer.big svg{width:min(220px,30vw);height:min(220px,30vw)}
+.timer.big b{font-size:clamp(56px,6vw,90px)}
+@media(max-width:900px){.tvgrid{grid-template-columns:1fr}}
+/* الديابة: same ticket card family as بدون كلام, night palette: midnight frame, moon gold, wolf red */
+:root{--red:#2c2f78;--deep:#0d1030;--star:#e8c766;--wolf:#b3122e;--moonc:#f3e3a6}
+body{background:var(--deep);background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 70%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 25% 90%,#fff7 50%,transparent 51%),linear-gradient(#0d1030,#1a1450);background-attachment:fixed}
+body[data-phase=day]{background:#1a2a5a;background-image:linear-gradient(#2a4f8f,#1a2a5a)}
+.logo{color:var(--red)}
+.logo::before{background:repeating-linear-gradient(90deg,var(--star) 0 2px,transparent 2px 14px)}
+.ticket{padding:18px 26px 22px}
+.card.night{background:#06081c}.card.night .ticket{background:#14173a;color:#e9e6ff}.card.night .ticket::before,.card.night .ticket::after{background-image:radial-gradient(circle at 0 50%,#06081c 6px,transparent 6.5px)}
+.card.night .logo{color:var(--moonc)}.card.night .hint,.card.night .sub{color:#a9a7cc}
+.card.day{background:#e0a21b}.card.day .ticket::before,.card.day .ticket::after{background-image:radial-gradient(circle at 0 50%,#e0a21b 6px,transparent 6.5px)}
+html{background:#0d1030}
+.moon{width:54px;height:54px;border-radius:50%;margin:4px auto 4px;box-shadow:-12px 6px 0 0 var(--moonc);transform:translateX(6px)}
+.code{border-color:var(--red);color:var(--red)}
+.btn{background:var(--red)}
+.say{margin:12px 0;padding:14px 16px;border-inline-start:6px solid var(--star);background:#fff8e1;border-radius:10px;font:600 19px/1.6 Nunito,sans-serif;color:#2b2200}
+.say .q{display:block;font-size:12px;font-weight:800;color:#9a7b14;margin-bottom:2px}
+.card.night .say{background:#232760;color:#fff6d6}.card.night .say .q{color:var(--star)}
+.who{font-weight:800;margin:12px 0 6px}
+.chip{border-color:var(--red);color:var(--red)}
+.chip.on{background:var(--wolf);border-color:var(--wolf);color:#fff}
+.chip[disabled]{opacity:.35;cursor:not-allowed}
+.card.night .chip{background:#1d2150;color:#e9e6ff;border-color:#4c51a8}.card.night .chip.on{background:var(--wolf);border-color:var(--wolf)}
+.note2{background:#3a1d2a;color:#ffd6de;border-radius:10px;padding:8px 12px;font-weight:700}
+.reveal{margin:12px 0;padding:14px;border-radius:12px;text-align:center;font:400 24px "Lilita One",Nunito,sans-serif}
+.reveal.bad{background:var(--wolf);color:#fff}.reveal.good{background:#1f8f3a;color:#fff}
+.sum{background:#1d2150;border-radius:12px;padding:10px 14px}.sum p{margin:4px 0}.sum .res{font:400 24px "Lilita One",Nunito,sans-serif;color:var(--moonc)}
+.script{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:4px 0 8px;justify-content:center;counter-reset:s}
+.script li{font-size:13px;font-weight:800;border-radius:99px;padding:3px 12px;border:1px solid #8a89b3;color:#8a89b3}
+.script li.done{opacity:.5;text-decoration:line-through}
+.script li.now{background:var(--star);border-color:var(--star);color:#2b2200}
+.role{display:inline-block;border-radius:6px;padding:0 8px;font-size:13px;font-weight:800;line-height:1.8;white-space:nowrap;background:#eceaf8;color:#2c2f78}
+.role.r-wolf{background:var(--wolf);color:#fff}.role.r-seer{background:#6b3fa0;color:#fff}.role.r-doctor{background:#1e9fe0;color:#fff}.role.r-hunter{background:#7a4a14;color:#fff}
+.town{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.town li{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700}
+.town li>span:first-child{flex:1}
+.town li.dead{opacity:.55;background:#f3f1ee}.town li.dead>span:first-child{text-decoration:line-through}
+.town li.off>span:first-child::after{content:" · مش متصل";font-size:12px;color:var(--muted);font-weight:600}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px}
+.tally{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.tally li{display:grid;grid-template-columns:minmax(0,1fr) 30px auto;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tally b{font:400 24px "Lilita One",Nunito,sans-serif;text-align:center}
+.tally .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.timer[data-timer]{font:400 46px "Lilita One",Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--red)}
+.timer.low{color:var(--wolf)}
+.news{margin:10px 0;padding:12px 14px;border-radius:12px;background:#fde8ec;color:#5a0a18;font-size:18px;text-align:center}
+.news.good{background:#e6f5ea;color:#0f4d21}
+.deadnote{background:#2a2a2a;color:#fff;border-radius:10px;padding:8px 12px;text-align:center;font-weight:800}
+.peek{display:block;width:100%;margin-top:auto;padding:16px;border:2px dashed #8a89b3;border-radius:14px;background:transparent;color:inherit;font:800 18px Nunito,sans-serif;cursor:pointer}
+.peek small{display:block;font-size:12px;font-weight:600;opacity:.7}
+.rolecard{margin-top:auto;border-radius:16px;padding:16px;text-align:center;background:#2c2f78;color:#fff;cursor:pointer}
+.rolecard.r-wolf{background:var(--wolf)}.rolecard.r-seer{background:#6b3fa0}.rolecard.r-doctor{background:#1475a8}.rolecard.r-hunter{background:#7a4a14}
+.rolecard .ri{font-size:56px;line-height:1.1}.rolecard .rn{font:400 34px "Lilita One",Nunito,sans-serif}
+.rolecard p{margin:6px 0}.rolecard small{opacity:.7;font-size:12px}
+.rolecard .mates{background:rgba(0,0,0,.25);border-radius:10px;padding:6px}
+.checks{list-style:none;padding:0;margin:8px 0;background:rgba(0,0,0,.25);border-radius:10px;text-align:start;padding:6px 12px}
+.togs{display:flex;flex-wrap:wrap;gap:8px}
+.tog{flex:1 1 100px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px;font:800 15px Nunito,sans-serif;cursor:pointer;opacity:.6}
+.tog[aria-pressed=true]{border-color:var(--red);background:#eceaf8;opacity:1}
+.rules summary,.panel>summary{cursor:pointer;list-style:none}.rules summary h3,.panel>summary h3{display:inline;margin:0}
+.rules summary::after,.panel>summary::after{content:" ▾";color:var(--muted)}
+.rules ol{display:grid;gap:6px;padding-inline-start:20px;margin:10px 0 0}
+.tips{display:grid;gap:6px;padding-inline-start:20px;margin:0}
+.story{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:15px}
+.story li{border-bottom:1px dashed var(--line);padding-bottom:4px}
+.crown{font-size:64px}
