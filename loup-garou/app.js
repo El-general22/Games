@@ -294,9 +294,9 @@ const A = {
     if (!c) { err = "Écris le code de la partie, ou crée-en une comme meneur"; render(); return; }
     await enter(c, name);
   },
-  set() { db.update(R("pub/settings"), { wolves: +document.getElementById("wv").value, reveal: document.getElementById("tk").value === "1" }); },
-  tog(k) { db.update(R("pub/settings"), { [k]: !S()[k] }); },
-  kick(id) { db.update(R("pub/players"), { [id]: null }); },
+  set() { return db.update(R("pub/settings"), { wolves: +document.getElementById("wv").value, reveal: document.getElementById("tk").value === "1" }); },
+  tog(k) { return db.update(R("pub/settings"), { [k]: !S()[k] }); },
+  kick(id) { return db.update(R("pub/players"), { [id]: null }); },
   start() {
     const ps = shuffle(players().map(p => p.id)), s = S(), roles = {};
     const deck = [...Array(s.wolves).fill("wolf"), ...["seer", "doctor", "hunter"].filter(r => s[r])];
@@ -305,21 +305,21 @@ const A = {
     const ch = { "pub/status": "night", "pub/night": 1, "pub/step": "sleep", "pub/votes": null, "pub/news": null, "pub/verdict": null, "pub/hunter": null,
       "pub/winner": null, "pub/roles": null, "pub/story": null, "pub/talkEnds": null, master: { roles, act: {}, lastProtect: null } };
     ps.forEach(id => { ch[`pub/players/${id}/alive`] = true; ch[`pub/players/${id}/role`] = null; ch[`secret/${id}`] = { role: roles[id], ...(roles[id] === "wolf" ? { mates: wolves } : {}) }; });
-    up(ch);
+    return up(ch);
   },
   pick(id) {
     const f = { wolves: "victim", doctor: "protect", seer: "check", hunter: "shot" }[pub.step];
     if (!f) return;
     const ch = { [`master/act/${f}`]: id };
     if (f === "check") { const seer = alive().find(p => roleOf(p.id) === "seer"); if (seer) ch[`secret/${seer.id}/checks/${id}`] = roleOf(id) === "wolf"; }
-    up(ch);
+    return up(ch);
   },
   next() {
     const steps = nightSteps(), i = steps.indexOf(pub.step), act = mst?.act || {}, ch = { "pub/step": steps[i + 1] };
     if (pub.step === "wolves") logCh(ch, `${nightName(pub.night)} : les loups ont choisi ${esc(nameOf(act.victim))}`);
     if (pub.step === "doctor" && act.protect) logCh(ch, `Le Protecteur a protégé ${esc(nameOf(act.protect))}`);
     if (pub.step === "seer" && act.check) logCh(ch, `La Voyante a sondé ${esc(nameOf(act.check))} (${roleOf(act.check) === "wolf" ? "loup-garou" : "innocent"})`);
-    up(ch);
+    return up(ch);
   },
   dawn() {
     const act = mst?.act || {}, dead = act.victim && act.victim !== act.protect ? act.victim : null;
@@ -328,19 +328,19 @@ const A = {
     else logCh(ch, "🛡️ Le Protecteur a sauvé la victime, personne n'est mort");
     if (dead && roleOf(dead) === "hunter") { ch["pub/step"] = "hunter"; ch["pub/hunter"] = dead; ch["master/after"] = "news"; }
     else { const w = winnerAfter(dead ? [dead] : []); if (w) endCh(ch, w); }
-    up(ch);
+    return up(ch);
   },
-  talk(sec) { up({ "pub/step": "talk", "pub/votes": null, "pub/talkEnds": db.now() + +sec * 1000 }); },
+  talk(sec) { return up({ "pub/step": "talk", "pub/votes": null, "pub/talkEnds": db.now() + +sec * 1000 }); },
   vote(id) {
     if (pub.step !== "talk" || pub.players?.[me]?.alive === false) return;
-    db.update(R("pub/votes"), { [me]: pub.votes?.[me] === id ? null : id });
+    return db.update(R("pub/votes"), { [me]: pub.votes?.[me] === id ? null : id });
   },
   out(id) {
     const ch = { "pub/step": "verdict", "pub/verdict": { out: id || null }, "pub/talkEnds": null };
     if (id) { killCh(ch, [id]); logCh(ch, `⚖️ ${dayName(pub.night)} : le village a éliminé ${esc(nameOf(id))} (${ROLES[roleOf(id)].name})`); } else logCh(ch, `⚖️ ${dayName(pub.night)} : personne n'a été éliminé`);
     if (id && roleOf(id) === "hunter") { ch["pub/step"] = "hunter"; ch["pub/hunter"] = id; ch["master/after"] = "verdict"; }
     else { const w = winnerAfter(id ? [id] : []); if (w) endCh(ch, w); }
-    up(ch);
+    return up(ch);
   },
   shoot() {
     const t = mst?.act?.shot; if (!t) return;
@@ -349,16 +349,16 @@ const A = {
     if (mst.after === "news") ch["pub/news"] = { dead: pub.hunter, shot: t };
     if (mst.after === "verdict") ch["pub/verdict"] = { out: pub.verdict?.out || pub.hunter, shot: t };
     const w = winnerAfter([t]); if (w) endCh(ch, w);
-    up(ch);
+    return up(ch);
   },
-  night() { up({ "pub/status": "night", "pub/night": pub.night + 1, "pub/step": "sleep", "pub/news": null, "pub/verdict": null, "pub/votes": null, "master/act": null }); },
-  kill(id) { if (!confirm(`Éliminer ${nameOf(id)} à la main ?`)) return; const ch = {}; killCh(ch, [id]); logCh(ch, `✋ Le meneur a éliminé ${esc(nameOf(id))}`); const w = winnerAfter([id]); if (w) endCh(ch, w); up(ch); },
-  revive(id) { up({ [`pub/players/${id}/alive`]: true, [`pub/players/${id}/role`]: null }); },
+  night() { return up({ "pub/status": "night", "pub/night": pub.night + 1, "pub/step": "sleep", "pub/news": null, "pub/verdict": null, "pub/votes": null, "master/act": null }); },
+  kill(id) { if (!confirm(`Éliminer ${nameOf(id)} à la main ?`)) return; const ch = {}; killCh(ch, [id]); logCh(ch, `✋ Le meneur a éliminé ${esc(nameOf(id))}`); const w = winnerAfter([id]); if (w) endCh(ch, w); return up(ch); },
+  revive(id) { return up({ [`pub/players/${id}/alive`]: true, [`pub/players/${id}/role`]: null }); },
   again() {
     const ch = { "pub/status": "lobby", "pub/step": null, "pub/night": null, "pub/winner": null, "pub/roles": null, "pub/story": null, "pub/news": null, "pub/verdict": null, "pub/votes": null, master: null };
     Object.keys(mst?.roles || {}).forEach(id => { ch[`secret/${id}`] = null; });
     players().forEach(p => { ch[`pub/players/${p.id}/alive`] = true; ch[`pub/players/${p.id}/role`] = null; });
-    up(ch);
+    return up(ch);
   },
   peek() { peek = !peek; clearTimeout(peekT); if (peek) peekT = setTimeout(() => { peek = false; render(); }, 6000); render(); },
   leave() { if (isHost() && pub.status !== "lobby" && pub.status !== "over" && !confirm("Si tu quittes, la partie s'arrête. Tu es sûr ?")) return; leave(); },
@@ -369,20 +369,35 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]");
   if (!b || b.tagName === "SELECT" || b.disabled || (b.type === "submit" && b.form)) return;
   e.preventDefault();
-  A[b.dataset.a]?.(b.dataset.id);
+  run(() => A[b.dataset.a]?.(b.dataset.id));
 });
-document.addEventListener("change", e => { if (e.target.dataset.a === "set") A.set(); });
-document.addEventListener("submit", e => { e.preventDefault(); A.join(); });
+document.addEventListener("change", e => { if (e.target.dataset.a === "set") run(() => A.set()); });
+document.addEventListener("submit", e => { e.preventDefault(); run(() => A.join()); });
+
+// Every action goes through here, so a refused or failed write shows a message instead of freezing.
+let busy = false;
+async function run(fn) {
+  if (busy) return;
+  busy = true; document.body.classList.add("busy");
+  try { await fn(); }
+  catch (e) { console.error(e); toast(/permission|denied/i.test(String(e?.code || e?.message)) ? "La base de données a refusé l'action. Le propriétaire du site doit publier les règles Firebase à jour (database.rules.json)." : "Ça n'a pas marché. Vérifie ta connexion et réessaie."); }
+  finally { busy = false; document.body.classList.remove("busy"); }
+}
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "alert"); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 9000);
+}
 
 (async () => {
   try { db = await connect(); me = db.uid; }
   catch (e) { console.error(e); app.innerHTML = shell(`${logo("Connexion impossible")}<p class="hint">Vérifie ta connexion internet et réessaie.</p>`); return; }
   const saved = store.get(KEY("room"));
-  if (saved && !QS.get("room")) {
+  if (saved && !QS.get("room")) try {
     const room = await db.get(`wolves/${saved}/pub`);
     if (room?.host === me) listen(saved);
     else if (room?.players?.[me]) { await db.update(`wolves/${saved}/pub/players/${me}`, { online: true }); db.onLeave(`wolves/${saved}/pub/players/${me}/online`, false); listen(saved); }
     else store.set(KEY("room"), null);
-  }
+  } catch (e) { console.error(e); store.set(KEY("room"), null); }
   render();
 })();
