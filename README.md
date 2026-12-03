@@ -7,9 +7,16 @@ Party games for a group of friends, each player on their own phone. The site roo
 A hidden-role werewolf game led by a narrator ("meneur"), entirely in French.
 
 - The narrator creates the game ("Je suis le meneur") and does not play. Players join with the code (5–20 players).
-- In the lobby the narrator picks the number of wolves (a suggestion is shown) and the optional roles: Voyante (checks one player a night), Protecteur (protects one player a night, never the same one twice in a row), Chasseur (takes someone with them when they die). They also choose whether a dead player's role is revealed.
+- In the lobby the narrator picks the number of wolves (a suggestion is shown), whether a dead player's role is revealed, and the optional roles:
+  - **Voyante**: checks one player a night.
+  - **Protecteur**: protects one player a night, never the same one twice in a row.
+  - **Apothicaire**: one healing and one poison potion for the whole game; she is shown the wolves' victim each night.
+  - **Curieux**: may peek during the wolves' turn; if spotted, the wolves can pick him.
+  - **Filou**: the deck gets two extra cards; on the first night he sees them and may swap his card for one (must take a wolf if both are wolves). Keeping his card makes him a villager.
+  - **Forgeron**: once per game, during the vote, taps a button on his phone to reveal himself and stop the vote; nobody is eliminated that day.
+  - **Chasseur**: takes someone with him when he dies.
 - Each player's role is secret on their own phone, behind a "tap to see" card. Wolves see their fellow wolves. The Voyante's card keeps a record of her checks.
-- The narrator's phone shows a step-by-step script: the line to say aloud at each step ("À dire : …"), and buttons to record what the wolves, Protecteur and Voyante pointed at. It also shows every player's role and whether they're alive, the full rules, and a private log. Night order: the village sleeps, wolves, Protecteur, Voyante, dawn. Dead roles are still called so nobody can tell.
+- The narrator's phone shows a step-by-step script: the line to say aloud at each step ("À dire : …"), and buttons to record what the wolves, Protecteur and Voyante pointed at. It also shows every player's role and whether they're alive, the full rules, and a private log. Night order: the village sleeps, Filou (first night), Protecteur, Voyante, wolves, Apothicaire, dawn. Roles that are dead or left out of the deal are still called, so nobody can tell. A night can have several deaths (wolves and poison).
 - Day: the morning news shows on every phone. The narrator starts a discussion timer, players vote from their phones, and the narrator sees the live tally and eliminates the top choice (or nobody).
 - The win is checked after every death. At the end everyone sees the real roles and the story of the game.
 - Data lives under `wolves/{code}`. Only the narrator can read `wolves/{code}/master` (all roles and night choices), and only the narrator can write each player's `secret`.
