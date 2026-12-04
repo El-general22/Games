@@ -1,6 +1,17 @@
 # Games
 
-Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. Both games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou has its own stylesheet.
+Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
+
+## Impostor (`impostor/`)
+
+A word game in English for 3–20 players. The room creator plays too.
+
+- Each round, most players get the same secret word on their phone (behind a "tap to see" card); the impostors get a close but different word (Coffee / Tea). Which word of the pair goes to the impostors is random.
+- Settings: number of impostors (a suggestion is shown), word category (8 categories, ~170 pairs in `impostor/words.js`, or mixed), and whether impostors are told they are the impostor (off by default: they have to work it out from the others' clues).
+- Clues: a random speaking order; each player says one word or a short clue out loud and taps "I'm done". The host can skip someone, run another round of clues, or open the vote.
+- Vote: everyone still in votes on their phone; the vote closes by itself when everyone has voted (or the host closes it). The most voted player is out and the room sees whether they were an impostor; a tie means nobody is out.
+- Everyone else wins when all impostors are out (+1 point each); impostors win when they are as many as the others (+3 points each). Scores add up over rounds, and each new round deals new words. Players who join mid-round play from the next one.
+- Only the host's client can read `impostor/{code}/master` (who the impostors are and both words) and write each player's `secret`. The host's screen never shows it, but they could dig it out of the browser tools, so pick someone you trust.
 
 ## Loup-Garou (`loup-garou/`)
 

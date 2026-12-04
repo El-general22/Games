@@ -62,7 +62,6 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .timer.big{margin:16px auto}.timer.big svg{width:min(220px,30vw);height:min(220px,30vw)}
 .timer.big b{font-size:clamp(56px,6vw,90px)}
 @media(max-width:900px){.tvgrid{grid-template-columns:1fr}}
-/* الديابة: same ticket card family as بدون كلام, night palette: midnight frame, moon gold, wolf red */
 :root{--red:#2c2f78;--deep:#0d1030;--star:#e8c766;--wolf:#b3122e;--moonc:#f3e3a6}
 body{background:var(--deep);background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 70%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 25% 90%,#fff7 50%,transparent 51%),linear-gradient(#0d1030,#1a1450);background-attachment:fixed}
 body[data-phase=day]{background:#1a2a5a;background-image:linear-gradient(#2a4f8f,#1a2a5a)}
