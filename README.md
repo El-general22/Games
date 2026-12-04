@@ -7,7 +7,8 @@ Party games for a group of friends, each player on their own phone. The site roo
 A word game in English for 3–20 players. The room creator plays too.
 
 - Each round, most players get the same secret word on their phone (behind a "tap to see" card); the impostors get a close but different word (Coffee / Tea). Which word of the pair goes to the impostors is random.
-- Settings: number of impostors (a suggestion is shown), word category (8 categories, ~170 pairs in `impostor/words.js`, or mixed), and whether impostors are told they are the impostor (off by default: they have to work it out from the others' clues).
+- Settings: number of impostors (a suggestion is shown), word category (8 categories, ~170 pairs in `impostor/words.js`, or mixed), and what impostors get: a close word without being told (default, they work it out from the others' clues), a close word and told, or **no word at all** (spy mode).
+- Spy mode: spies get no word, only the category (shown to everyone), and know they are spies. A spy never speaks first. When a spy is voted out they type one guess at the word; the host sees it next to the real word (with a hint when it matches) and rules it right or wrong. A right guess and the spies win (+3 points each); otherwise the game goes on as usual.
 - Clues: a random speaking order; each player says one word or a short clue out loud and taps "I'm done". The host can skip someone, run another round of clues, or open the vote.
 - Vote: everyone still in votes on their phone; the vote closes by itself when everyone has voted (or the host closes it). The most voted player is out and the room sees whether they were an impostor; a tie means nobody is out.
 - Everyone else wins when all impostors are out (+1 point each); impostors win when they are as many as the others (+3 points each). Scores add up over rounds, and each new round deals new words. Players who join mid-round play from the next one.

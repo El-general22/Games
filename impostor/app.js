@@ -27,6 +27,10 @@ const alive = () => inRound().filter(p => p.alive !== false);
 const nameOf = id => pub?.players?.[id]?.name || "?";
 const order = () => toArr(pub?.order).filter(id => pub.players?.[id]?.alive !== false && pub.players?.[id]?.inRound);
 const speaker = () => order()[pub?.turn ?? 0];
+const MODE = () => S().mode || (S().tell ? "told" : "classic");
+const MODES = { classic: "Close word, not told", told: "Close word, told", spy: "No word: they're spies" };
+// Loose match for a spy's guess: case, accents, spaces, "a/the" and a final s don't matter.
+const norm = w => String(w || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(a|an|the)\s+/, "").replace(/[^a-z0-9]/g, "").replace(/s+$/, "");
 const amAlive = () => !!pub?.players?.[me]?.inRound && pub.players[me].alive !== false;
 
 // ---------- pieces ----------
@@ -35,22 +39,28 @@ const shell = (inner, cls = "") => `<div class="card ${cls}"><div class="ticket"
 const mask = '<div class="mask" aria-hidden="true">🕵️</div>';
 
 function wordCard() {
-  if (!sec?.word) return "";
+  if (!sec) return "";
   if (!peek) return `<button class="peek" data-a="peek">🂠 Tap to see your word<small>Make sure nobody is looking at your screen</small></button>`;
+  if (sec.spy) return `<div class="wordcard imp" data-a="peek"><small>You are</small><div class="w">a spy 🕵️</div>
+    <p>You have <b>no word</b>. Listen to the clues, work out the secret word, and give a clue that fits. If you get voted out, you get one guess at the word to steal the win!</p>
+    ${pub.cat ? `<p>Category: <b>${esc(pub.cat)}</b></p>` : ""}<small>Hides itself in a few seconds, or tap it</small></div>`;
   return `<div class="wordcard ${sec.imp ? "imp" : ""}" data-a="peek"><small>Your word</small><div class="w">${esc(sec.word)}</div>
-    ${sec.imp ? `<p>🤫 You are the impostor. Everyone else has a different word. Blend in!</p>` : S().tell ? `<p>You are not the impostor. Find who doesn't share your word.</p>` : `<p>Most players have this word. One or more have a slightly different one, maybe you.</p>`}
+    ${sec.imp ? `<p>🤫 You are the impostor. Everyone else has a different word. Blend in!</p>` : MODE() === "spy" ? `<p>You are not a spy. The spies don't know this word: give clues they can't use, and catch them.</p>` : MODE() === "told" ? `<p>You are not the impostor. Find who doesn't share your word.</p>` : `<p>Most players have this word. One or more have a slightly different one, maybe you.</p>`}
     <small>Hides itself in a few seconds, or tap it</small></div>`;
 }
 function board(title) {
   const ps = players().sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));
   return `<section class="panel"><h3>${title}</h3><ol class="lb">${ps.map((p, k) => `<li class="${p.alive === false && p.inRound && pub.status !== "lobby" ? "out" : ""}"><span class="rk">${k + 1}</span>
-    <span class="nm">${esc(p.name)}${p.id === me ? " (you)" : ""}${p.id === pub.host ? " 👑" : ""}${p.revealed && pub.status !== "lobby" ? ` <span class="tag ${p.revealed === "imp" ? "imp" : ""}">${p.revealed === "imp" ? "impostor" : "not impostor"}</span>` : ""}${p.online === false ? ' <span class="sub">· offline</span>' : ""}</span>
+    <span class="nm">${esc(p.name)}${p.id === me ? " (you)" : ""}${p.id === pub.host ? " 👑" : ""}${p.revealed && pub.status !== "lobby" ? ` <span class="tag ${p.revealed === "imp" ? "imp" : ""}">${p.revealed === "imp" ? (MODE() === "spy" ? "spy" : "impostor") : MODE() === "spy" ? "not a spy" : "not impostor"}</span>` : ""}${p.online === false ? ' <span class="sub">· offline</span>' : ""}</span>
     <span class="pt">${p.score || 0}</span></li>`).join("")}</ol></section>`;
 }
 function rules() {
   return `<details class="panel rules"><summary><h3>How to play</h3></summary><ol>
-    <li>Everyone gets a secret word on their phone. Most players share the same word. The impostor${S().imps > 1 ? "s" : ""} got a different but close one (like <i>Coffee</i> and <i>Tea</i>).</li>
-    <li>${S().tell ? "Impostors are told they are the impostor." : "Nobody is told if they are the impostor. You only find out from the others' clues!"}</li>
+    ${MODE() === "spy" ? `<li>Everyone gets the same secret word on their phone, except the spies: they get <b>no word</b>, just the category, and know they are spies.</li>
+    <li>Spies must work out the word from the others' clues and bluff a clue that fits. A spy never speaks first.</li>
+    <li>If a spy is voted out, they get <b>one guess</b> at the word. A right guess and the spies steal the win!</li>`
+    : `<li>Everyone gets a secret word on their phone. Most players share the same word. The impostor${S().imps > 1 ? "s" : ""} got a different but close one (like <i>Coffee</i> and <i>Tea</i>).</li>
+    <li>${MODE() === "told" ? "Impostors are told they are the impostor." : "Nobody is told if they are the impostor. You only find out from the others' clues!"}</li>`}
     <li>In turn, each player says <b>one word or a short clue</b> about their word, out loud. Not too obvious (or the impostor catches on), not too vague (or you look suspicious).</li>
     <li>After a round of clues, everyone votes on their phone for who they think is the impostor. The most voted player is out and we see if they were the impostor. A tie means nobody is out.</li>
     <li>Then another round of clues, then another vote, until all the impostors are out (<b>everyone else wins, +${POINTS.civ} point each</b>) or there are as many impostors as other players left (<b>impostors win, +${POINTS.imp} points each</b>).</li></ol></details>`;
@@ -60,7 +70,8 @@ function hostSettings() {
   return `<div class="row"><div><label for="ni">Impostors</label><select id="ni" data-a="set">${[1, 2, 3, 4].map(v => `<option ${v === s.imps ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     <div><label for="ct">Words</label><select id="ct" data-a="set"><option value="mixed">🎲 Mixed</option>${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}" ${k === s.cat ? "selected" : ""}>${c.icon} ${c.name}</option>`).join("")}</select></div></div>
     <p class="hint">Suggested for ${n || "?"} players: ${plural(suggestImps(n), "impostor")}</p>
-    <label>Impostors know they are impostors?</label><div class="persp"><button data-a="tell" data-id="0" aria-pressed="${!s.tell}">No, they find out (classic)</button><button data-a="tell" data-id="1" aria-pressed="${!!s.tell}">Yes, tell them</button></div>`;
+    <label>What do impostors get?</label><div class="modes">${Object.entries(MODES).map(([k, l]) => `<button class="tog" data-a="mode" data-id="${k}" aria-pressed="${MODE() === k}">${l}</button>`).join("")}</div>
+    <p class="hint">${MODE() === "spy" ? "Spies get no word, only the category. If voted out, one guess at the word to steal the win." : MODE() === "told" ? "Impostors get a close word and know they're the impostor." : "Impostors get a close word and don't know they're the impostor."}</p>`;
 }
 
 // ---------- views ----------
@@ -79,7 +90,7 @@ const V = {
       <label>Room code, share it</label><div class="code">${code}</div><p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>
       <label>Players (${n} of ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.id === me ? "me" : ""} ${p.online === false ? "off" : ""}">${esc(p.name)}${p.id === pub.host ? " 👑" : ""}${isHost() && p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}</span>`).join("")}</div>
       ${isHost() ? `${hostSettings()}<button class="btn green" data-a="start" style="width:100%;margin-top:14px" ${problem ? "disabled" : ""}>Deal the words</button>${problem ? `<p class="hint">${problem}</p>` : ""}`
-        : `<p class="hint">${esc(nameOf(pub.host))} will start the game · ${plural(s.imps || 1, "impostor")} · ${s.cat && s.cat !== "mixed" ? CATEGORIES[s.cat].name : "mixed words"}</p>`}`)}
+        : `<p class="hint">${esc(nameOf(pub.host))} will start the game · ${plural(s.imps || 1, "impostor")} · ${s.cat && s.cat !== "mixed" ? CATEGORIES[s.cat].name : "mixed words"} · ${MODES[MODE()]}</p>`}`)}
       <div style="display:grid;gap:20px">${rules()}${players().some(p => p.score) ? board("Scores") : ""}</div></div>`;
   },
 
@@ -90,7 +101,7 @@ const V = {
     else if (done) main = `<div class="wait"><div class="big">Everyone has spoken</div><p>${isHost() ? "Another round of clues, or time to vote?" : `Waiting for ${esc(nameOf(pub.host))} to open the vote`}</p></div>`;
     else if (sp === me) main = `<div class="wait"><div class="big">Your turn! 🎤</div><p>Say one word or a short clue about your word, out loud.</p><button class="btn green big" data-a="spoke">I'm done</button></div>`;
     else main = `<div class="wait"><div class="big">${esc(nameOf(sp))} is talking</div><p>Listen carefully. Does their clue fit your word?</p></div>`;
-    return `<div class="stage two">${shell(`${logo(`Round ${pub.round} · clues ${pub.clueRound > 1 ? `(again, ×${pub.clueRound})` : ""}`)}${main}
+    return `<div class="stage two">${shell(`${logo(`Round ${pub.round} · clues ${pub.clueRound > 1 ? `(again, ×${pub.clueRound})` : ""}`)}${pub.cat ? `<p class="catline">Category: <b>${esc(pub.cat)}</b></p>` : ""}${main}
       <ol class="order">${o.map((id, k) => `<li class="${k < t ? "done" : k === t ? "now" : ""}">${esc(nameOf(id))}${id === me ? " (you)" : ""}</li>`).join("")}</ol>
       ${isHost() ? `<div class="row" style="margin-top:12px">${done ? `<button class="btn ghost" data-a="moreclues">Another round of clues</button><button class="btn" data-a="vote">Start the vote</button>` : `<button class="btn ghost" data-a="spoke">Skip ${esc(nameOf(sp))}</button><button class="btn ghost" data-a="vote">Vote now</button>`}</div>` : ""}
       ${amAlive() ? wordCard() : ""}`)}${board(`Round ${pub.round} · scores`)}</div>`;
@@ -116,12 +127,27 @@ const V = {
       ${isHost() ? `<button class="btn green" data-a="moreclues" style="width:100%;margin-top:14px">Next round of clues</button>` : `<p class="hint">Waiting for ${esc(nameOf(pub.host))} to continue</p>`}</div>`)}${board(`Round ${pub.round} · scores`)}</div>`;
   },
 
+  guess: () => {
+    const g = pub.guess || {}, mine = g.by === me, r = pub.result || {};
+    let body;
+    if (g.text == null) body = mine
+      ? `<div class="big">You're caught! 🕵️</div><p>One guess at the secret word. Get it right and the spies win.</p>
+         <form id="gf"><input id="gw" maxlength="40" autocomplete="off" placeholder="The secret word is…" required><button class="btn green big" type="submit" data-a="guess" style="margin-top:10px">Guess</button></form>`
+      : `<div class="big">${esc(nameOf(g.by))} was a spy!</div><p>They get one guess at the secret word… 🤞</p>`;
+    else body = `<div class="big">${esc(nameOf(g.by))} guesses:</div><div class="verdict">“${esc(g.text)}”</div>
+      ${isHost() ? `<p>The word was <b>${esc(mst?.civWord)}</b>${norm(g.text) === norm(mst?.civWord) ? " · looks like a match ✓" : ""}</p><div class="row"><button class="btn green" data-a="judge" data-id="1">Right, spies win</button><button class="btn ghost" data-a="judge" data-id="0">Wrong</button></div>`
+        : `<p>Waiting for ${esc(nameOf(pub.host))} to check it…</p>`}`;
+    return `<div class="stage two">${shell(`${logo(`Round ${pub.round} · last chance`)}<div class="wait">${body}
+      ${isHost() && g.text == null && !mine ? `<button class="btn ghost" data-a="judge" data-id="0" style="width:100%;margin-top:14px">They gave up / no guess</button>` : ""}</div>`)}${board(`Round ${pub.round} · scores`)}</div>`;
+  },
+
   over: () => {
     const e = pub.end || {}, imps = toArr(e.imps);
     return `<div class="stage two">${shell(`${logo(`Round ${pub.round} · over`)}<div class="wait"><div class="crown">${e.winner === "imp" ? "🕵️" : "🎉"}</div>
-      <div class="big">${e.winner === "imp" ? (imps.length > 1 ? "The impostors win!" : "The impostor wins!") : "Everyone else wins!"}</div>
-      <p>${imps.length > 1 ? "Impostors" : "Impostor"}: <b>${imps.map(id => esc(nameOf(id))).join(", ")}</b> · ${e.winner === "imp" ? `+${POINTS.imp} points${imps.length > 1 ? " each" : ""}` : `+${POINTS.civ} point for everyone else`}</p>
-      <div class="pair"><div><small>Most players had</small><b>${esc(e.civWord)}</b></div><div class="imp"><small>${imps.length > 1 ? "Impostors" : "Impostor"} had</small><b>${esc(e.impWord)}</b></div></div>
+      <div class="big">${e.winner === "imp" ? (e.spy ? (imps.length > 1 ? "The spies win!" : "The spy wins!") : imps.length > 1 ? "The impostors win!" : "The impostor wins!") : "Everyone else wins!"}</div>
+      <p>${e.spy ? (imps.length > 1 ? "Spies" : "Spy") : imps.length > 1 ? "Impostors" : "Impostor"}: <b>${imps.map(id => esc(nameOf(id))).join(", ")}</b> · ${e.winner === "imp" ? `+${POINTS.imp} points${imps.length > 1 ? " each" : ""}` : `+${POINTS.civ} point for everyone else`}</p>
+      <div class="pair"><div><small>Most players had</small><b>${esc(e.civWord)}</b></div><div class="imp"><small>${e.spy ? (imps.length > 1 ? "Spies" : "Spy") : imps.length > 1 ? "Impostors" : "Impostor"} had</small><b>${e.impWord ? esc(e.impWord) : "No word"}</b></div></div>
+      ${e.guess ? `<p class="hint">${esc(nameOf(e.guess.by))} guessed “${esc(e.guess.text || "…")}” ${e.guess.ok ? "✓ and stole the win!" : "✗"}</p>` : ""}
       ${isHost() ? `<div class="row" style="margin-top:14px"><button class="btn green" data-a="start">Next round, new words</button><button class="btn ghost" data-a="lobby">Change settings</button></div>` : `<p class="hint">${esc(nameOf(pub.host))} can start the next round</p>`}</div>`)}
       ${board("Scores")}</div>`;
   },
@@ -134,8 +160,13 @@ function render() {
   if (inRoom && view !== "lobby" && view !== "over" && !pub.players[me].inRound) view = "spectate";
   top.innerHTML = view === "join" ? "" : `<span>Room <b>${code}</b> · ${esc(nameOf(me))}</span><button data-a="leave">Leave</button>`;
   document.body.dataset.phase = view;
+  const typed = document.getElementById("gw")?.value, focused = document.activeElement?.id === "gw";
   const html = view === "spectate" ? `<div class="stage two">${shell(`${logo("Round in progress")}<div class="wait"><div class="big">You'll join next round</div><p>Watch and enjoy, you're in from the next deal.</p></div>`)}${board("Scores")}</div>` : (V[view] || V.join)();
-  if (app.dataset.html !== html) { app.dataset.html = html; app.innerHTML = html; }
+  if (app.dataset.html !== html) {
+    app.dataset.html = html; app.innerHTML = html;
+    const g = document.getElementById("gw");
+    if (g && typed) { g.value = typed; if (focused) g.focus(); }
+  }
   if (isHost() && pub?.status === "vote") autoClose();
 }
 
@@ -193,7 +224,18 @@ function pickPair() {
   if (!pool.length) { pool = CATEGORIES[cat].pairs.map((_, i) => i); reset = true; }
   const i = pool[Math.floor(Math.random() * pool.length)];
   const [a, b] = shuffle(CATEGORIES[cat].pairs[i]);
-  return { civ: a, imp: b, key: `${cat}_${i}`, reset };
+  return { civ: a, imp: b, key: `${cat}_${i}`, reset, catName: `${CATEGORIES[cat].icon} ${CATEGORIES[cat].name}` };
+}
+// In spy mode a spy never opens a round of clues.
+function speakOrder(ids, imps) {
+  if (MODE() !== "spy" || ids.every(id => imps[id])) return ids;
+  const i = ids.findIndex(id => !imps[id]);
+  return [...ids.slice(i), ...ids.slice(0, i)];
+}
+function endCh(ch, win, extra = {}) {
+  ch["pub/status"] = "over";
+  ch["pub/end"] = { winner: win, imps: Object.keys(mst.imps), civWord: mst.civWord, impWord: mst.impWord || null, spy: MODE() === "spy", ...extra };
+  inRound().forEach(p => { if (!!mst.imps[p.id] === (win === "imp")) ch[`pub/players/${p.id}/score`] = INC(win === "imp" ? POINTS.imp : POINTS.civ); });
 }
 // After someone is out: everyone else wins when no impostor is left; impostors win when they are as many as the others.
 function outcome(outId) {
@@ -208,7 +250,7 @@ const A = {
     if (!name) { err = "Type your name first"; render(); return; }
     let c = newCode();
     while (await db.get(`impostor/${c}/pub/host`)) c = newCode();
-    await db.update(`impostor/${c}`, { "pub/host": me, "pub/createdAt": NOW, "pub/status": "lobby", "pub/round": 0, "pub/settings": { imps: 1, cat: "mixed", tell: false } });
+    await db.update(`impostor/${c}`, { "pub/host": me, "pub/createdAt": NOW, "pub/status": "lobby", "pub/round": 0, "pub/settings": { imps: 1, cat: "mixed", mode: "classic" } });
     await enter(c, name);
   },
   async join() {
@@ -218,17 +260,17 @@ const A = {
     await enter(c, name);
   },
   set() { return db.update(R("pub/settings"), { imps: +document.getElementById("ni").value, cat: document.getElementById("ct").value }); },
-  tell(v) { return db.update(R("pub/settings"), { tell: v === "1" }); },
+  mode(m) { return db.update(R("pub/settings"), { mode: m, tell: null }); },
   kick(id) { return db.update(R("pub/players"), { [id]: null }); },
   start() {
     const ps = players(), ids = shuffle(ps.map(p => p.id)), n = ids.length, k = Math.min(S().imps || 1, Math.ceil(n / 2) - 1);
     if (n < MIN_PLAYERS || k < 1) return;
-    const pair = pickPair(), imps = Object.fromEntries(ids.slice(0, k).map(id => [id, true]));
-    const ch = { "pub/status": "clues", "pub/round": (pub.round || 0) + 1, "pub/clueRound": 1, "pub/turn": 0, "pub/order": shuffle(ids), "pub/votes": null, "pub/result": null, "pub/end": null,
-      master: { imps, civWord: pair.civ, impWord: pair.imp } };
+    const pair = pickPair(), imps = Object.fromEntries(ids.slice(0, k).map(id => [id, true])), spy = MODE() === "spy";
+    const ch = { "pub/status": "clues", "pub/round": (pub.round || 0) + 1, "pub/clueRound": 1, "pub/turn": 0, "pub/order": speakOrder(shuffle(ids), imps), "pub/votes": null, "pub/result": null, "pub/end": null, "pub/guess": null,
+      "pub/cat": spy ? pair.catName : null, master: { imps, civWord: pair.civ, impWord: spy ? null : pair.imp } };
     if (pair.reset) ch["pub/used"] = { [pair.key]: true }; else ch[`pub/used/${pair.key}`] = true;
     ps.forEach(p => { ch[`pub/players/${p.id}/inRound`] = true; ch[`pub/players/${p.id}/alive`] = true; ch[`pub/players/${p.id}/revealed`] = null;
-      ch[`secret/${p.id}`] = { word: imps[p.id] ? pair.imp : pair.civ, imp: !!(imps[p.id] && S().tell) }; });
+      ch[`secret/${p.id}`] = imps[p.id] && spy ? { spy: true, imp: true } : { word: imps[p.id] ? pair.imp : pair.civ, imp: !!(imps[p.id] && MODE() === "told") }; });
     return up(ch);
   },
   spoke() {
@@ -237,7 +279,7 @@ const A = {
   },
   moreclues() {
     const o = order(), start = Math.floor(Math.random() * o.length);
-    return up({ "pub/status": "clues", "pub/turn": 0, "pub/clueRound": pub.status === "clues" ? (pub.clueRound || 1) + 1 : 1, "pub/order": [...o.slice(start), ...o.slice(0, start)], "pub/votes": null, "pub/result": null });
+    return up({ "pub/status": "clues", "pub/turn": 0, "pub/clueRound": pub.status === "clues" ? (pub.clueRound || 1) + 1 : 1, "pub/order": speakOrder([...o.slice(start), ...o.slice(0, start)], mst?.imps || {}), "pub/votes": null, "pub/result": null });
   },
   vote() { return up({ "pub/status": "vote", "pub/votes": null }); },
   cast(id) {
@@ -252,10 +294,23 @@ const A = {
     if (!max || top.length > 1) return up({ "pub/status": "reveal", "pub/result": { out: null, tally } });
     const out = top[0], imp = !!mst.imps?.[out], win = outcome(out);
     const ch = { "pub/result": { out, imp, tally }, [`pub/players/${out}/alive`]: false, [`pub/players/${out}/revealed`]: imp ? "imp" : "civ" };
+    // A caught spy gets one guess at the word before anything else happens.
+    if (imp && MODE() === "spy") { ch["pub/status"] = "guess"; ch["pub/guess"] = { by: out }; return up(ch); }
     if (!win) { ch["pub/status"] = "reveal"; return up(ch); }
-    ch["pub/status"] = "over";
-    ch["pub/end"] = { winner: win, imps: Object.keys(mst.imps), civWord: mst.civWord, impWord: mst.impWord };
-    inRound().forEach(p => { if (!!mst.imps[p.id] === (win === "imp")) ch[`pub/players/${p.id}/score`] = INC(win === "imp" ? POINTS.imp : POINTS.civ); });
+    endCh(ch, win);
+    return up(ch);
+  },
+  guess() {
+    const t = document.getElementById("gw")?.value.trim();
+    if (!t || pub.status !== "guess" || pub.guess?.by !== me) return;
+    return db.update(R("pub/guess"), { text: t });
+  },
+  judge(ok) {
+    if (pub.status !== "guess") return;
+    const g = pub.guess || {}, ch = {}, extra = { guess: { by: g.by, text: g.text || null, ok: ok === "1" } };
+    if (ok === "1") { endCh(ch, "imp", extra); return up(ch); }
+    const win = outcome(g.by);
+    if (win) endCh(ch, win, extra); else ch["pub/status"] = "reveal";
     return up(ch);
   },
   lobby() { return up({ "pub/status": "lobby", "pub/votes": null, "pub/result": null }); },
@@ -271,7 +326,7 @@ document.addEventListener("click", e => {
   run(() => A[b.dataset.a]?.(b.dataset.id));
 });
 document.addEventListener("change", e => { if (e.target.dataset.a === "set") run(() => A.set()); });
-document.addEventListener("submit", e => { e.preventDefault(); run(() => A.join()); });
+document.addEventListener("submit", e => { e.preventDefault(); run(() => e.target.id === "gf" ? A.guess() : A.join()); });
 
 let busy = false;
 async function run(fn) {
