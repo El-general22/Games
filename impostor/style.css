@@ -110,3 +110,4 @@ body.busy .btn,body.busy .chip{opacity:.6;pointer-events:none}
 .tog{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:800 15px Nunito,sans-serif;cursor:pointer;opacity:.65;text-align:start}
 .tog[aria-pressed=true]{border-color:var(--red);background:#e3f1ee;opacity:1}
 .catline{text-align:center;margin:0 0 4px;font-weight:600}
+.pair.three{grid-template-columns:1fr}.pair.three div{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start}.pair.three small{font-size:13px}
