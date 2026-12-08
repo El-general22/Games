@@ -1,6 +1,17 @@
 # Games
 
-Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
+Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. Mole Hunt runs on one phone and needs no Firebase. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
+
+## Mole Hunt (`mole-hunt/`)
+
+A pass-the-phone word game in English for 3–20 players, on **one phone**: no room code, no Firebase, nothing to set up. Everything is saved in the phone's browser (`localStorage`), so a reload keeps the game and the scores.
+
+- Setup: type the players' names, pick the number of moles (0–4) and ghosts (0–2) (a suggestion follows the group size), the word category (shares `impostor/words.js`) and whether the ghost sees the category.
+- Deal: the phone shows "Pass the phone to NAME", that player taps to see their card, then hides it. **Agents** share a word, **moles** get a close one and are not told, the **ghost** gets no word and knows it.
+- Clues: a speaking order (the ghost never goes first), "another round of clues" and "someone forgot their word" (re-show one card).
+- Vote: the table votes by show of hands and taps the player who is out; the phone reveals their role (words stay hidden until the end).
+- A caught ghost types one guess. An exact match (ignoring case, "the", plural) wins at once; otherwise the agents nod or shake their heads ("Count it" / "Wrong"). A right guess: the ghost wins alone (+6).
+- Agents win when every mole and ghost is out (+2 each); moles and ghosts win together when they are as many as the agents left (+5 per mole, +6 per ghost).
 
 ## Impostor (`impostor/`)
 
