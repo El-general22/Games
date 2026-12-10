@@ -58,6 +58,25 @@
           }
         }
       }
+    },
+    "otobis": {
+      "$code": {
+        ".validate": "$code.length >= 4 && $code.length <= 6",
+        "pub": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          "host": {
+            ".validate": "!data.exists() || data.val() === newData.val()"
+          }
+        },
+        "ans": {
+          ".read": "auth != null && root.child('otobis').child($code).child('pub/status').val() !== 'play'",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
     }
   }
 }

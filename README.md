@@ -1,17 +1,17 @@
 # Games
 
-Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. Mole Hunt runs on one phone and needs no Firebase. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
+Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
 
-## Mole Hunt (`mole-hunt/`)
+## أتوبيس كومبليت (`otobis/`)
 
-A pass-the-phone word game in English for 3–20 players, on **one phone**: no room code, no Firebase, nothing to set up. Everything is saved in the phone's browser (`localStorage`), so a reload keeps the game and the scores.
+The letter game (Stop! / Petit Bac) for 2–20 players, each on their own phone. The host picks the language in the lobby: Arabic, French or English (interface, categories and letters follow it; the join screen has its own switch).
 
-- Setup: type the players' names, pick the number of moles (0–4) and ghosts (0–2) (a suggestion follows the group size), the word category (shares `impostor/words.js`) and whether the ghost sees the category.
-- Deal: the phone shows "Pass the phone to NAME", that player taps to see their card, then hides it. **Agents** share a word, **moles** get a close one and are not told, the **ghost** gets no word and knows it.
-- Clues: a speaking order (the ghost never goes first), "another round of clues" and "someone forgot their word" (re-show one card).
-- Vote: the table votes by show of hands and taps the player who is out; the phone reveals their role (words stay hidden until the end).
-- A caught ghost types one guess. An exact match (ignoring case, "the", plural) wins at once; otherwise the agents nod or shake their heads ("Count it" / "Wrong"). A right guess: the ghost wins alone (+6).
-- Agents win when every mole and ghost is out (+2 each); moles and ghosts win together when they are as many as the agents left (+5 per mole, +6 per ghost).
+- Settings: language, time per round (60–180 s), categories (15 to choose from, at least 3; 8 on by default).
+- Each round draws a letter not used yet in this room (common letters only). Everyone fills the boxes; answers are saved as they type.
+- The first player with every box filled can stop the bus for everyone; otherwise the timer stops the round (the host's phone does it, or anyone's a few seconds later if the host is gone).
+- Checking: everyone sees every answer. Answers that don't start with the letter are rejected automatically (Arabic: hamza forms, ة/ه, ى/ي and a leading ال are handled; French/English: accents and a leading article are ignored). The host taps ✓/✗ to overrule any answer.
+- Points per category: 20 if you're the only one with a good answer, 10 for an answer nobody else wrote, 5 when someone wrote the same word. Scores add up over rounds.
+- `otobis/{code}/ans/{uid}` is written only by that player and readable by others only once the round has stopped, so nobody can copy during play.
 
 ## Impostor (`impostor/`)
 
