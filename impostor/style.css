@@ -21,7 +21,6 @@ body{margin:0;background:var(--deep);background-image:repeating-linear-gradient(
 .ticket::after{left:-1px}
 .logo{font-family:Bungee,Nunito,sans-serif;color:var(--red);text-align:center;font-size:44px;line-height:1;margin:6px 0 10px;position:relative;padding-top:16px}
 .logo::before{content:"";position:absolute;top:0;left:50%;width:64px;height:14px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,var(--red) 0 2px,transparent 2px 14px)}
-.logo .ar{font-family:Lalezar,sans-serif;font-weight:400;display:inline-block}
 .logo small{display:block;font-size:15px;color:var(--muted);font-family:Nunito,sans-serif;font-weight:600;margin-top:4px}
 h2{font:400 30px/1.1 Bungee,Nunito,sans-serif;margin:4px 0 12px;color:var(--ink)}
 label{display:block;font-weight:600;margin:10px 0 4px}

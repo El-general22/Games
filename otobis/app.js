@@ -1,4 +1,4 @@
-// قيوطة و قمبيز (letters and categories, a folk game): a letter, categories, everyone writes, first to finish stops the bus.
+// أتوبيس كومبليت (Stop! / Petit Bac): a letter, categories, everyone writes, first to finish stops the bus.
 // Each player on their own phone. The host picks the language (Arabic, French, English) for the whole room.
 import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
@@ -45,14 +45,14 @@ const T = {
     room: "الأوضة", leave: "خروج", waiting: "مستنيين اللاعبين", share: "كود الأوضة، ابعته لصحابك", players: (n, m) => `اللاعبين (${n} من ${m})`,
     lang: "لغة اللعب", time: "الوقت", secs: s => `${s} ثانية`, cats: n => `الخانات (${n})`, minCats: n => `اختار ${n} خانات على الأقل`, needPlayers: n => `محتاجين ${n} لاعبين على الأقل`,
     start: "يلا نبدأ", hostStarts: h => `${h} هيبدأ اللعب`, resetScores: "صفّر النقط",
-    round: n => `الجولة ${n}`, letter: "الحرف", stop: "🛑 خلّصت!", stopHint: "املا كل الخانات عشان توقّف الأتوبيس", progress: "مين خلّص كام",
+    round: n => `الجولة ${n}`, letter: "الحرف", stop: "🚌 أتوبيس كومبليت!", stopHint: "املا كل الخانات عشان توقّف الأتوبيس", progress: "مين خلّص كام",
     spectate: "هتلعب من الجولة الجاية", spectateHint: "استنى شوية، هتدخل مع الحرف الجاي",
     stoppedBy: n => `${n} وقّف الأتوبيس! 🚌`, timeUp: "الوقت خلص! ⏰", checking: "المراجعة", hostChecks: h => `${h} بيراجع الإجابات. لو عندك اعتراض، قول بصوت عالي!`,
     hostTip: "دوس على ✓ أو ✗ عشان تقبل أو ترفض إجابة. الإجابات اللي مش بنفس الحرف مترفوضة لوحدها.", wrongLetter: "مش بالحرف", empty: "فاضية",
     confirm: "تمام، احسب النقط", results: "نتيجة الجولة", next: "الحرف الجاي", toLobby: "رجوع للأوضة (تغيير الإعدادات)", hostNext: h => `${h} هيبدأ الحرف الجاي`,
     scores: "النقط", you: "(إنت)", offline: "· مش موجود",
     rulesT: "إزاي نلعب",
-    rules: [`كل جولة بيطلع حرف عشوائي، وكل واحد يملا الخانات بكلمات بتبدأ بالحرف ده على موبايله.`, `أول ما حد يملا كل الخانات يقدر يدوس <b>خلّصت!</b> فيقف اللعب عند الكل. ولو الوقت خلص، بيقف لوحده.`, `بعدها بنراجع مع بعض: صاحب الأوضة يقبل أو يرفض أي إجابة.`, `النقط: <b>${PTS.alone}</b> لو إنت الوحيد اللي كتب حاجة صح في الخانة، <b>${PTS.unique}</b> لو إجابتك مختلفة عن الكل، <b>${PTS.shared}</b> لو حد تاني كتب نفس الكلمة.`],
+    rules: [`كل جولة بيطلع حرف عشوائي، وكل واحد يملا الخانات بكلمات بتبدأ بالحرف ده على موبايله.`, `أول ما حد يملا كل الخانات يقدر يدوس <b>أتوبيس كومبليت</b> فيقف اللعب عند الكل. ولو الوقت خلص، بيقف لوحده.`, `بعدها بنراجع مع بعض: صاحب الأوضة يقبل أو يرفض أي إجابة.`, `النقط: <b>${PTS.alone}</b> لو إنت الوحيد اللي كتب حاجة صح في الخانة، <b>${PTS.unique}</b> لو إجابتك مختلفة عن الكل، <b>${PTS.shared}</b> لو حد تاني كتب نفس الكلمة.`],
     netErr: "حصلت مشكلة، اتأكد من النت وجرّب تاني", rulesErr: "قاعدة البيانات رفضت الطلب. صاحب الموقع لازم ينشر قواعد Firebase الجديدة (database.rules.json).", noNet: "مش قادرين نتصل", kicked: "اتشلت من الأوضة", closed: "الأوضة اتقفلت",
     remove: n => `شيل ${n}`,
     scan: "امسح الكود عشان تدخل", shareBtn: "ابعت اللينك", copied: "اتنسخ اللينك!",
@@ -147,7 +147,7 @@ function score() {
 }
 
 // ---------- views ----------
-const logo = sub => `<div class="logo">🚌 <bdi dir="rtl" lang="ar">قيوطة و قمبيز</bdi><small>${sub}</small></div>`;
+const logo = sub => `<div class="logo">🚌 ${LANG() === "ar" ? "أتوبيس كومبليت" : LANG() === "fr" ? "Petit Bac" : "Stop the Bus"}<small>${sub}</small></div>`;
 const langBtns = cur => `<div class="langs">${[["ar", "عربي"], ["fr", "Français"], ["en", "English"]].map(([k, l]) => `<button data-a="lang" data-id="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
 function board(title, plus) {
   const ps = players().sort((a, b) => (b.score || 0) - (a.score || 0) || (a.joinedAt || 0) - (b.joinedAt || 0));

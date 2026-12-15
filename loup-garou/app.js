@@ -56,7 +56,7 @@ const STEP_TITLE = { sleep: "Le village s'endort", thief: "Le Filou", doctor: "L
 
 // ---------- morceaux ----------
 const moon = '<div class="moon" aria-hidden="true"></div>';
-const logo = sub => `<div class="logo"><bdi class="ar" dir="rtl" lang="ar">ذئاب القرية</bdi>${sub ? `<small>${sub}</small>` : ""}</div>`;
+const logo = sub => `<div class="logo">Loup-Garou${sub ? `<small>${sub}</small>` : ""}</div>`;
 const shell = (inner, cls = "") => `<div class="card ${cls}"><div class="ticket">${inner}</div></div>`;
 const say = t => `<blockquote class="say"><span class="q">À dire :</span>${t}</blockquote>`;
 const pickList = (ids, chosen, act = "pick", dis = () => false) => `<div class="chips">${ids.map(id => `<button class="chip ${chosen === id ? "on" : ""}" data-a="${act}" data-id="${id}" ${dis(id) ? "disabled" : ""}>${esc(nameOf(id))}</button>`).join("")}</div>`;

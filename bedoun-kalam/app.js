@@ -79,7 +79,7 @@ function actorFor(t, teams = teamsNow()) {
 
 // ---------- rendering pieces ----------
 const stars = side => `<div class="stars ${side}" aria-hidden="true">${"<span>★</span>".repeat(5)}</div>`;
-const logo = sub => `<div class="logo"><bdi dir="ltr">U-Act-It</bdi>${sub ? `<small>${sub}</small>` : ""}</div>`;
+const logo = sub => `<div class="logo">بدون كلام${sub ? `<small>${sub}</small>` : ""}</div>`;
 const shell = inner => `<div class="card"><div class="ticket">${stars("r")}${stars("l")}${inner}</div></div>`;
 const wordBoxes = n => `<div class="words">${Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join("")}</div>`;
 const strip = (inner, n, cat) => { const c = CAT(cat); return `<div class="strip"><span>${c.icon}</span><div class="bar movie" style="background:${c.color};color:${c.ink}">${inner}${n ? wordBoxes(n) : ""}</div></div>`; };
