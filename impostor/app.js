@@ -1,3 +1,4 @@
+import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
 import { CATEGORIES } from "./words.js";
 
@@ -93,7 +94,7 @@ const V = {
     const problem = n < MIN_PLAYERS ? `Need at least ${MIN_PLAYERS} players` : ((s.imps || 1) + SPIES()) * 2 >= n ? "Too many impostors for this many players" : "";
     const link = location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "room=" + code;
     return `<div class="stage two">${shell(`${logo("Waiting for players")}
-      <label>Room code, share it</label><div class="code">${code}</div><p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>
+      <label>Room code, share it</label><div class="code">${code}</div>${shareBlock(link)}
       <label>Players (${n} of ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.id === me ? "me" : ""} ${p.online === false ? "off" : ""}">${esc(p.name)}${p.id === pub.host ? " 👑" : ""}${isHost() && p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}</span>`).join("")}</div>
       ${isHost() ? `${hostSettings()}<button class="btn green" data-a="start" style="width:100%;margin-top:14px" ${problem ? "disabled" : ""}>Deal the words</button>${problem ? `<p class="hint">${problem}</p>` : ""}`
         : `<p class="hint">${esc(nameOf(pub.host))} will start the game · ${plural(s.imps || 1, "impostor")}${SPIES() ? ` + ${plural(SPIES(), "spy")}` : ""} · ${s.cat && s.cat !== "mixed" ? CATEGORIES[s.cat].name : "mixed words"} · ${MODES[MODE()]}</p>`}`)}
@@ -253,7 +254,17 @@ function outcome(outId) {
   return ni === 0 ? "civ" : ni >= left.length - ni ? "imp" : null;
 }
 
+// QR code + share button for the room link, so people join by scanning a phone.
+function qrSvg(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(5, 0); } catch { return ""; } }
+const shareBlock = url => `<div class="qrbox"><div class="qr">${qrSvg(url)}</div><small>Scan to join</small>
+  <button class="btn ghost" type="button" data-a="share" data-id="${esc(url)}">📲 Share the link</button></div><p class="hint" style="overflow-wrap:anywhere;direction:ltr">${esc(url)}</p>`;
+async function shareLink(url) {
+  try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied!"); } catch { prompt("", url); }
+}
+
 const A = {
+  share(url) { return shareLink(url); },
   async create() {
     const name = document.getElementById("nm").value.trim();
     if (!name) { err = "Type your name first"; render(); return; }

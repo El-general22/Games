@@ -133,3 +133,9 @@ body.busy .btn,body.busy .chip{opacity:.6;pointer-events:none}
 .potions{display:grid;gap:8px;margin-top:6px}
 .roledefs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;font-size:15px}
 .togs .tog{flex:1 1 130px}
+
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+.qrbox small{font-weight:700;opacity:.75}
+.qr{background:#fff;padding:10px;border-radius:12px;border:2px solid #e9e2d6;line-height:0}
+.qr svg{display:block;width:200px;height:200px}
+.qrbox .btn{min-height:42px;font-size:15px}

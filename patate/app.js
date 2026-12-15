@@ -1,6 +1,7 @@
 // Patate Chaude : jeu de cartes par équipes. Chaque tour, tout le monde joue une carte en même temps ;
 // les effets se résolvent dans l'ordre de leur numéro. La première équipe dont un joueur n'a plus qu'une carte (ou zéro) gagne.
 // Le téléphone de l'hôte tient le paquet et résout les tours (master/ n'est lisible que par lui).
+import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -103,7 +104,7 @@ const V = {
     const link = location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "room=" + code;
     const ready = seats().length === n && ps.every(p => teamOf(p.id) != null);
     return `<div class="stage two"><div class="card">${logo("En attente des joueurs")}
-      <label>Code de la partie, à partager</label><div class="code">${code}</div><p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>
+      <label>Code de la partie, à partager</label><div class="code">${code}</div>${shareBlock(link)}
       <label>Joueurs (${n} sur ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.online === false ? "off" : ""}">${esc(p.name)}${p.id === pub.host ? " 👑" : ""}${isHost() && p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : ""}</span>`).join("")}</div>
       ${ready ? `<label>Équipes</label>${teamsHtml()}` : ""}
       ${isHost() ? `${!problem ? `<button class="btn ghost wide" data-a="teams">${ready ? "🔀 Mélanger les équipes" : "Former les équipes"}</button>` : ""}
@@ -269,7 +270,17 @@ function leave(msg = "") {
 }
 const newCode = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 
+// QR code + share button for the room link, so people join by scanning a phone.
+function qrSvg(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(5, 0); } catch { return ""; } }
+const shareBlock = url => `<div class="qrbox"><div class="qr">${qrSvg(url)}</div><small>Scannez pour rejoindre</small>
+  <button class="btn ghost" type="button" data-a="share" data-id="${esc(url)}">📲 Partager le lien</button></div><p class="hint" style="overflow-wrap:anywhere;direction:ltr">${esc(url)}</p>`;
+async function shareLink(url) {
+  try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Lien copié !"); } catch { prompt("", url); }
+}
+
 const A = {
+  share(url) { return shareLink(url); },
   async create() {
     const name = document.getElementById("nm").value.trim();
     if (!name) { err = "Écris d'abord ton prénom"; render(); return; }

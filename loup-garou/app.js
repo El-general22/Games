@@ -1,3 +1,4 @@
+import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW } from "../bedoun-kalam/db.js";
 
 // ---------- rôles ----------
@@ -205,7 +206,7 @@ function hostLobby() {
   const link = location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "room=" + code;
   const cards = n + (s.thief ? 2 : 0);
   return `<div class="stage two">${shell(`${logo("Tu es le meneur · on attend le village")}
-    <label>Code de la partie, à partager</label><div class="code">${code}</div><p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>
+    <label>Code de la partie, à partager</label><div class="code">${code}</div>${shareBlock(link)}
     <label>Joueurs (${n} sur ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.online === false ? "off" : ""}">${esc(p.name)}<button class="x" data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></span>`).join("") || '<span class="sub">Personne pour l\'instant</span>'}</div>
     <div class="row"><div><label for="wv">Nombre de loups</label><select id="wv" data-a="set">${[1, 2, 3, 4, 5].map(v => `<option ${v === s.wolves ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     <div><label for="tk">À la mort d'un joueur</label><select id="tk" data-a="set"><option value="1" ${s.reveal ? "selected" : ""}>Son rôle est révélé</option><option value="0" ${s.reveal ? "" : "selected"}>Son rôle reste secret</option></select></div></div>
@@ -335,7 +336,17 @@ function leave(msg = "") {
   code = null; pub = null; sec = null; mst = null; err = msg; store.set(KEY("room"), null); render();
 }
 
+// QR code + share button for the room link, so people join by scanning a phone.
+function qrSvg(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(5, 0); } catch { return ""; } }
+const shareBlock = url => `<div class="qrbox"><div class="qr">${qrSvg(url)}</div><small>Scannez pour rejoindre</small>
+  <button class="btn ghost" type="button" data-a="share" data-id="${esc(url)}">📲 Partager le lien</button></div><p class="hint" style="overflow-wrap:anywhere;direction:ltr">${esc(url)}</p>`;
+async function shareLink(url) {
+  try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Lien copié !"); } catch { prompt("", url); }
+}
+
 const A = {
+  share(url) { return shareLink(url); },
   async create() {
     const name = document.getElementById("nm").value.trim();
     if (!name) { err = "Écris d'abord ton prénom"; render(); return; }

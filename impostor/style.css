@@ -111,3 +111,9 @@ body.busy .btn,body.busy .chip{opacity:.6;pointer-events:none}
 .tog[aria-pressed=true]{border-color:var(--red);background:#e3f1ee;opacity:1}
 .catline{text-align:center;margin:0 0 4px;font-weight:600}
 .pair.three{grid-template-columns:1fr}.pair.three div{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start}.pair.three small{font-size:13px}
+
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+.qrbox small{font-weight:700;opacity:.75}
+.qr{background:#fff;padding:10px;border-radius:12px;border:2px solid #e9e2d6;line-height:0}
+.qr svg{display:block;width:200px;height:200px}
+.qrbox .btn{min-height:42px;font-size:15px}

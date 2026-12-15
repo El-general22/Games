@@ -1,5 +1,6 @@
 // أتوبيس كومبليت (Stop! / Petit Bac): a letter, categories, everyone writes, first to finish stops the bus.
 // Each player on their own phone. The host picks the language (Arabic, French, English) for the whole room.
+import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -54,6 +55,7 @@ const T = {
     rules: [`كل جولة بيطلع حرف عشوائي، وكل واحد يملا الخانات بكلمات بتبدأ بالحرف ده على موبايله.`, `أول ما حد يملا كل الخانات يقدر يدوس <b>أتوبيس كومبليت</b> فيقف اللعب عند الكل. ولو الوقت خلص، بيقف لوحده.`, `بعدها بنراجع مع بعض: صاحب الأوضة يقبل أو يرفض أي إجابة.`, `النقط: <b>${PTS.alone}</b> لو إنت الوحيد اللي كتب حاجة صح في الخانة، <b>${PTS.unique}</b> لو إجابتك مختلفة عن الكل، <b>${PTS.shared}</b> لو حد تاني كتب نفس الكلمة.`],
     netErr: "حصلت مشكلة، اتأكد من النت وجرّب تاني", rulesErr: "قاعدة البيانات رفضت الطلب. صاحب الموقع لازم ينشر قواعد Firebase الجديدة (database.rules.json).", noNet: "مش قادرين نتصل", kicked: "اتشلت من الأوضة", closed: "الأوضة اتقفلت",
     remove: n => `شيل ${n}`,
+    scan: "امسح الكود عشان تدخل", shareBtn: "ابعت اللينك", copied: "اتنسخ اللينك!",
   },
   fr: {
     dir: "ltr", sub: "Une lettre, des catégories, le plus rapide arrête tout", name: "Ton prénom", create: "Créer une partie", or: "ou rejoindre une partie", code: "Code de la partie", join: "Rejoindre",
@@ -71,6 +73,7 @@ const T = {
     rules: [`À chaque manche, une lettre est tirée au hasard. Chacun remplit les catégories sur son téléphone avec des mots qui commencent par cette lettre.`, `Dès qu'un joueur a tout rempli, il peut appuyer sur <b>STOP</b> : tout le monde s'arrête. Sinon, le temps s'arrête tout seul.`, `On vérifie ensemble : l'hôte accepte ou refuse chaque réponse.`, `Points : <b>${PTS.alone}</b> si tu es le seul à avoir une réponse valable dans la catégorie, <b>${PTS.unique}</b> si ta réponse est unique, <b>${PTS.shared}</b> si quelqu'un a écrit la même.`],
     netErr: "Ça n'a pas marché. Vérifie ta connexion et réessaie.", rulesErr: "La base de données a refusé. Le propriétaire du site doit publier les nouvelles règles Firebase (database.rules.json).", noNet: "Connexion impossible", kicked: "Tu as été retiré de la partie", closed: "La partie a été fermée",
     remove: n => `Retirer ${n}`,
+    scan: "Scannez pour rejoindre", shareBtn: "Partager le lien", copied: "Lien copié !",
   },
   en: {
     dir: "ltr", sub: "One letter, some categories, the fastest stops the bus", name: "Your name", create: "Create a room", or: "or join a room", code: "Room code", join: "Join",
@@ -88,6 +91,7 @@ const T = {
     rules: [`Each round a random letter comes up. Everyone fills the categories on their phone with words starting with that letter.`, `As soon as someone has filled every box, they can tap <b>Stop the bus</b> and everyone stops. Otherwise the timer stops the round.`, `Then you check together: the host accepts or rejects any answer.`, `Points: <b>${PTS.alone}</b> if you're the only one with a good answer in that category, <b>${PTS.unique}</b> for an answer nobody else wrote, <b>${PTS.shared}</b> if someone wrote the same.`],
     netErr: "That didn't work. Check your connection and try again.", rulesErr: "The database refused this. The site owner needs to publish the updated Firebase rules (database.rules.json).", noNet: "Can't connect", kicked: "You were removed from the room", closed: "The room was closed",
     remove: n => `Remove ${n}`,
+    scan: "Scan to join", shareBtn: "Share the link", copied: "Link copied!",
   },
 };
 
@@ -171,7 +175,7 @@ const V = {
       ${ps.some(p => p.score) ? `<button class="btn ghost wide" data-a="resetScores">${t("resetScores")}</button>` : ""}`
       : `<p class="hint">${t("hostStarts", esc(nameOf(pub.host)))} · ${t("secs", s.secs)} · ${cats.map(catName).map(esc).join(LANG() === "ar" ? "، " : ", ")}</p>`;
     return `<div class="stage two"><div class="card">${logo(t("waiting"))}
-      <label>${t("share")}</label><div class="code">${code}</div><p class="hint" style="overflow-wrap:anywhere;direction:ltr">${esc(link)}</p>
+      <label>${t("share")}</label><div class="code">${code}</div>${shareBlock(link)}
       <label>${t("players", n, MAX_PLAYERS)}</label><div class="players">${ps.map(p => `<span class="${p.id === me ? "me" : ""} ${p.online === false ? "off" : ""}">${esc(p.name)}${p.id === pub.host ? " 👑" : ""}${isHost() && p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="${esc(t("remove", p.name))}">×</button>` : ""}</span>`).join("")}</div>
       ${host}</div><div style="display:grid;gap:18px">${rules()}${ps.some(p => p.score) ? board(t("scores")) : ""}</div></div>`;
   },
@@ -304,7 +308,17 @@ function leave(msg = "") {
 }
 const newCode = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 
+// QR code + share button for the room link, so people join by scanning a phone.
+function qrSvg(url) { try { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(5, 0); } catch { return ""; } }
+const shareBlock = url => `<div class="qrbox"><div class="qr">${qrSvg(url)}</div><small>${t("scan")}</small>
+  <button class="btn ghost" type="button" data-a="share" data-id="${esc(url)}">📲 ${t("shareBtn")}</button></div><p class="hint" style="overflow-wrap:anywhere;direction:ltr">${esc(url)}</p>`;
+async function shareLink(url) {
+  try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast(t("copied")); } catch { prompt("", url); }
+}
+
 const A = {
+  share(url) { return shareLink(url); },
   async create() {
     const name = document.getElementById("nm").value.trim();
     if (!name) { err = t("needName"); render(); return; }
