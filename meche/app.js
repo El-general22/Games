@@ -1,4 +1,4 @@
-// Patate Chaude : jeu de cartes par équipes. Chaque tour, tout le monde joue une carte en même temps ;
+// Mèche courte : jeu de cartes par équipes. Chaque tour, tout le monde joue une carte en même temps ;
 // les effets se résolvent dans l'ordre de leur numéro. La première équipe dont un joueur n'a plus qu'une carte (ou zéro) gagne.
 // Le téléphone de l'hôte tient le paquet et résout les tours (master/ n'est lisible que par lui).
 import qrcode from "../bedoun-kalam/qrcode.js";
@@ -12,20 +12,20 @@ const QS = new URLSearchParams(location.search);
 const LOCAL = QS.has("local");
 const KEY = k => (LOCAL ? "ptl-" : "pt-") + k;
 const MIN_PLAYERS = 4, MAX_PLAYERS = 8;
-const TEAM_NAMES = ["Les Frites", "Les Purées", "Les Gratins", "Les Chips"];
+const TEAM_NAMES = ["Les Fusées", "Les Comètes", "Les Étincelles", "Les Bengales"];
 
 // target: "opp" = un adversaire, "other" = n'importe quel autre joueur, null = pas de cible
 const CARDS = {
-  gant: { e: "🧤", n: "Gant de cuisine", v: 1, t: null, d: "Ce tour-ci, les cartes qui te visent n'ont aucun effet." },
-  congelo: { e: "🧊", n: "Congélo", v: 2, t: "opp", d: "La carte que joue ta cible ce tour-ci n'a aucun effet." },
+  gant: { e: "🪣", n: "Seau d'eau", v: 1, t: null, d: "Ce tour-ci, les cartes qui te visent n'ont aucun effet." },
+  congelo: { e: "🧯", n: "Extincteur", v: 2, t: "opp", d: "La carte que joue ta cible ce tour-ci n'a aucun effet." },
   ricochet: { e: "🪞", n: "Ricochet", v: 3, t: null, d: "La prochaine carte qui te vise ce tour-ci est annulée et son auteur pioche 1 carte." },
   refile: { e: "👉", n: "Refile", v: 4, t: "opp", d: "Donne 1 carte au hasard de ta main à un adversaire." },
   passe: { e: "🤝", n: "Passe décisive", v: 5, t: "opp", d: "Ton coéquipier donne 1 carte au hasard de sa main à un adversaire." },
-  fournee: { e: "🍟", n: "Fournée", v: 6, t: "opp", d: "Un adversaire pioche 2 cartes." },
-  puree: { e: "🥣", n: "Purée", v: 7, t: null, d: "Défausse 1 carte de plus au hasard." },
+  fournee: { e: "🎆", n: "Bouquet final", v: 6, t: "opp", d: "Un adversaire pioche 2 cartes." },
+  puree: { e: "💨", n: "Pschitt", v: 7, t: null, d: "Défausse 1 carte de plus au hasard." },
   echange: { e: "🔄", n: "Échange", v: 8, t: "other", d: "Échange toute ta main avec celle d'un autre joueur." },
   tourbillon: { e: "🌀", n: "Tourbillon", v: 9, t: null, d: "Chacun passe toute sa main au joueur suivant autour de la table." },
-  patate: { e: "🥔", n: "Patate", v: 10, t: null, d: "Aucun effet. Juste une patate de moins !" },
+  patate: { e: "🧨", n: "Pétard", v: 10, t: null, d: "Aucun effet. Juste un pétard de moins !" },
 };
 // 80 cartes. Réglages vérifiés par simulation : 8 à 12 tours par partie, presque jamais d'égalité.
 const DECK = { patate: 16, gant: 8, congelo: 7, ricochet: 7, refile: 10, passe: 7, fournee: 10, puree: 7, echange: 4, tourbillon: 4 };
@@ -58,13 +58,13 @@ function makeTeams(ids) {
 }
 
 // ---------- vues ----------
-const logo = sub => `<div class="logo">🥔 Patate Chaude<small>${sub}</small></div>`;
+const logo = sub => `<div class="logo">🧨 Mèche courte<small>${sub}</small></div>`;
 const cardHtml = (c, i, on, dis) => { const k = CARDS[c]; return `<button class="pc" data-a="pick" data-id="${i}" aria-pressed="${!!on}" ${dis ? "disabled" : ""}><span class="v">${k.v}</span><span class="e">${k.e}</span><b>${k.n}</b><small>${k.d}</small></button>`; };
 function table() {
   const c = counts(), turn = pub.turn;
   return `<section class="panel"><h3>La table</h3><ul class="table">${seats().map(id => `<li class="${id === me ? "me" : ""}">${dot(id)}<span>${esc(nameOf(id))}${id === me ? " (toi)" : ""}${id === pub.host ? " 👑" : ""}${pub.players[id]?.online === false ? ' <span class="wait">· hors ligne</span>' : ""}</span>
-    <span>${pub.status === "play" ? (pub.picked?.[id] === turn ? '<span class="ok">✓ prêt</span>' : '<span class="wait">réfléchit…</span>') : ""}</span><span class="n">${c[id] ?? "–"} 🥔</span></li>`).join("")}</ul>
-    <p class="hint">Pioche : ${pub.deck ?? 0} cartes${pub.status === "play" ? ` · ${turn % DRAW_EVERY === 0 ? "tout le monde pioche 1 patate à la fin de ce tour" : "pas de pioche à la fin de ce tour"}` : ""}</p></section>`;
+    <span>${pub.status === "play" ? (pub.picked?.[id] === turn ? '<span class="ok">✓ prêt</span>' : '<span class="wait">réfléchit…</span>') : ""}</span><span class="n">${c[id] ?? "–"} 🧨</span></li>`).join("")}</ul>
+    <p class="hint">Pioche : ${pub.deck ?? 0} cartes${pub.status === "play" ? ` · ${turn % DRAW_EVERY === 0 ? "tout le monde pioche 1 carte à la fin de ce tour" : "pas de pioche à la fin de ce tour"}` : ""}</p></section>`;
 }
 function board() {
   const ps = players().sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -78,21 +78,21 @@ function logLine(ev) {
   const k = CARDS[ev.c], by = esc(nameOf(ev.by)), to = ev.to ? esc(nameOf(ev.to)) : "";
   const head = `${k.e} <b>${by}</b> · ${k.n}${to ? ` → <b>${to}</b>` : ""}`;
   const res = {
-    gel: "gelée par un Congélo, sans effet", gant: `${to} avait son gant, sans effet`, rico: `ricochet ! ${by} pioche 1 carte`, none: "sans effet",
+    gel: "éteinte par un Extincteur, sans effet", gant: `${to} avait son seau d'eau, sans effet`, rico: `ricochet ! ${by} pioche 1 carte`, none: "sans effet",
     ok: { gant: "protégé ce tour-ci", congelo: `la carte de ${to} est gelée`, ricochet: "prêt à renvoyer", refile: `${to} reçoit 1 carte`, passe: `${esc(nameOf(ev.from))} donne 1 carte à ${to}`,
       fournee: `${to} pioche 2 cartes`, puree: "1 carte de plus à la poubelle", echange: "les mains sont échangées", tourbillon: "toutes les mains tournent !", patate: "" }[ev.c],
   }[ev.r];
   return `<li class="${ev.r !== "ok" ? "x" : ""}">${head}${res ? ` : ${res}` : ""}</li>`;
 }
 const rules = () => `<section class="panel rules"><details><summary>Comment jouer</summary><ol>
-  <li>On joue par équipes de 2 (une équipe de 3 si vous êtes impairs). Chacun a sa main secrète sur son téléphone : ${HAND} patates.</li>
+  <li>On joue par équipes de 2 (une équipe de 3 si vous êtes impairs). Chacun a sa main secrète sur son téléphone : ${HAND} cartes.</li>
   <li>À chaque tour, <b>tout le monde choisit une carte en même temps</b>, avec une cible si la carte en demande une. On peut discuter, mais ne montrez pas vos cartes !</li>
   <li>Quand tout le monde est prêt, les cartes se révèlent et agissent <b>dans l'ordre de leur numéro</b> (du plus petit au plus grand). À égalité, dans l'ordre de la table.</li>
-  <li>Chaque carte jouée quitte ta main. Si, une fois toutes les cartes résolues, un joueur a <b>1 carte ou moins</b>, son équipe gagne la partie. Sinon on rejoue, et <b>tous les ${DRAW_EVERY} tours, tout le monde pioche 1 patate</b>. Si deux équipes y arrivent en même temps, celle qui a le moins de cartes au total gagne.</li>
+  <li>Chaque carte jouée quitte ta main. Si, une fois toutes les cartes résolues, un joueur a <b>1 carte ou moins</b>, son équipe gagne la partie. Sinon on rejoue, et <b>tous les ${DRAW_EVERY} tours, tout le monde pioche 1 carte</b>. Si deux équipes y arrivent en même temps, celle qui a le moins de cartes au total gagne.</li>
   </ol><ul>${Object.values(CARDS).map(k => `<li>${k.e} <b>${k.v} · ${k.n}</b> : ${k.d}</li>`).join("")}</ul></details></section>`;
 
 const V = {
-  join: () => `<div class="card">${logo("Débarrasse-toi de tes patates avant les autres !")}
+  join: () => `<div class="card">${logo("Débarrasse-toi de tes cartes avant que ça pète !")}
     <form id="jf"><label for="nm">Ton prénom</label><input id="nm" maxlength="16" autocomplete="off" value="${esc(store.get(KEY("name")) || "")}">
     <button class="btn wide" data-a="create" type="button">Créer une partie</button>
     <p class="hint">ou rejoindre une partie</p><label for="cd">Code de la partie</label><input id="cd" maxlength="6" autocomplete="off" style="text-transform:uppercase" value="${esc(QS.get("room") || "")}">
@@ -108,7 +108,7 @@ const V = {
       <label>Joueurs (${n} sur ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.online === false ? "off" : ""}">${esc(p.name)}${p.id === pub.host ? " 👑" : ""}${isHost() && p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button>` : ""}</span>`).join("")}</div>
       ${ready ? `<label>Équipes</label>${teamsHtml()}` : ""}
       ${isHost() ? `${!problem ? `<button class="btn ghost wide" data-a="teams">${ready ? "🔀 Mélanger les équipes" : "Former les équipes"}</button>` : ""}
-        <button class="btn huge" data-a="start" ${problem || !ready ? "disabled" : ""}>Distribuer les patates</button>${problem ? `<p class="hint">${problem}</p>` : !ready ? `<p class="hint">Forme d'abord les équipes</p>` : ""}`
+        <button class="btn huge" data-a="start" ${problem || !ready ? "disabled" : ""}>Distribuer les cartes</button>${problem ? `<p class="hint">${problem}</p>` : !ready ? `<p class="hint">Forme d'abord les équipes</p>` : ""}`
         : `<p class="hint">${esc(nameOf(pub.host))} va former les équipes et lancer la partie</p>`}</div>
       <div style="display:grid;gap:18px">${rules()}${ps.some(p => p.score) ? board() : ""}</div></div>`;
   },
@@ -127,7 +127,7 @@ const V = {
         ${isHost() ? `<button class="btn ghost wide" data-a="force">Résoudre sans les absents</button>` : ""}`
       : `<h3 style="font:400 24px Chewy,Nunito,sans-serif;margin:12px 0 0">Ta main (${hand.length})</h3><p class="hint" style="text-align:start;margin:0">Choisis une carte${k?.t ? ", puis ta cible" : ""}.</p>
         <div class="hand">${hand.map((c, i) => cardHtml(c, i, i === sel)).join("")}</div>
-        ${k?.t ? `<label>Cible</label><div class="targets">${opts.map(id => `<button data-a="tgt" data-id="${id}" aria-pressed="${tgt === id}">${dot(id)}${esc(nameOf(id))} · ${counts()[id] ?? "?"} 🥔</button>`).join("")}</div>` : ""}
+        ${k?.t ? `<label>Cible</label><div class="targets">${opts.map(id => `<button data-a="tgt" data-id="${id}" aria-pressed="${tgt === id}">${dot(id)}${esc(nameOf(id))} · ${counts()[id] ?? "?"} 🧨</button>`).join("")}</div>` : ""}
         <button class="btn huge" data-a="play" ${can ? "" : "disabled"}>${k ? `Jouer ${k.e} ${k.n}` : "Jouer"}</button>`}
       ${mine ? `<h3 style="font:400 22px Chewy,Nunito,sans-serif;margin:14px 0 0">Ta main (${hand.length})</h3><div class="hand">${hand.map((c, i) => cardHtml(c, i, false, true)).join("")}</div>` : ""}</div>
       <div style="display:grid;gap:18px">${table()}${rules()}</div></div>`;
@@ -214,7 +214,7 @@ function resolve(ready) {
     else if (c === "tourbillon") { const h = ids.map(id => hands[id]); ids.forEach((id, i) => hands[ids[(i + 1) % ids.length]] = h[i]); }
     log.push(e);
   }
-  // Fin du tour : une équipe a-t-elle un joueur à 1 carte ou moins ? Sinon, tous les 2 tours, tout le monde pioche 1 patate.
+  // Fin du tour : une équipe a-t-elle un joueur à 1 carte ou moins ? Sinon, tous les 2 tours, tout le monde pioche 1 carte.
   let cnt = Object.fromEntries(ids.map(id => [id, hands[id].length]));
   const low = Math.min(...Object.values(cnt));
   if (low > 1 && pub.turn % DRAW_EVERY === 0) { ids.forEach(id => draw(id, 1)); cnt = Object.fromEntries(ids.map(id => [id, hands[id].length])); }
