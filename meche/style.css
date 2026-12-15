@@ -1,4 +1,4 @@
-/* Patate Chaude: kitchen palette (roasted brown, butter, tomato). Chewy display + Nunito text. Self-contained. */
+/* Mèche courte: warm palette (brown, butter, tomato red). Chewy display + Nunito text. Self-contained. */
 :root{color-scheme:light;--bg:#3b1f12;--paper:#fff8ec;--ink:#2a1b12;--muted:#7a6a5c;--line:#eadcc6;--hot:#e2431b;--butter:#f4c542;--ok:#2f8f46;--t0:#e2431b;--t1:#2471c8;--t2:#2f8f46;--t3:#8a4fc7}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle at 15% 0,#5a3220 0,transparent 55%);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
