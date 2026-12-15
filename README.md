@@ -1,6 +1,8 @@
-# Games
+# Gherio Party Games
 
-Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
+Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. ذئاب القرية and في حد غريب في وسطينا! have their own stylesheets.
+
+The folder names are the old game names and stay as they are so that existing links and Firebase data keep working.
 
 ## Patate Chaude (`patate/`)
 
@@ -12,9 +14,9 @@ An original team card game in French for 4–8 players, each holding a secret ha
 - After a turn, if a player has 1 card or fewer, their team wins (tie: fewest cards in total over the team). Otherwise, every 2nd turn everyone draws 1. Balance was checked with a simulation: games last about 8–12 turns with 2–4% ties.
 - The host's phone holds the deck and resolves the turns: `patate/{code}/master` (deck, all hands) and `picks` (the cards chosen this turn) are readable only by the host; each `secret/{uid}` (your hand) only by you. If someone is gone, the host can resolve the turn without them.
 
-## أتوبيس كومبليت (`otobis/`)
+## قيوطة و قمبيز (`otobis/`)
 
-The letter game (Stop! / Petit Bac) for 2–20 players, each on their own phone. The host picks the language in the lobby: Arabic, French or English (interface, categories and letters follow it; the join screen has its own switch).
+The letter-and-categories folk game for 2–20 players, each on their own phone. The host picks the language in the lobby: Arabic, French or English (interface, categories and letters follow it; the join screen has its own switch).
 
 - Settings: language, time per round (60–180 s), categories (15 to choose from, at least 3; 8 on by default).
 - Each round draws a letter not used yet in this room (common letters only). Everyone fills the boxes; answers are saved as they type.
@@ -23,7 +25,9 @@ The letter game (Stop! / Petit Bac) for 2–20 players, each on their own phone.
 - Points per category: 20 if you're the only one with a good answer, 10 for an answer nobody else wrote, 5 when someone wrote the same word. Scores add up over rounds.
 - `otobis/{code}/ans/{uid}` is written only by that player and readable by others only once the round has stopped, so nobody can copy during play.
 
-## Impostor (`impostor/`)
+## في حد غريب في وسطينا! (`impostor/`)
+
+Played in English.
 
 A word game in English for 3–20 players. The room creator plays too.
 
@@ -36,7 +40,9 @@ A word game in English for 3–20 players. The room creator plays too.
 - Everyone else wins when all impostors are out (+1 point each); impostors win when they are as many as the others (+3 points each). Scores add up over rounds, and each new round deals new words. Players who join mid-round play from the next one.
 - Only the host's client can read `impostor/{code}/master` (who the impostors are and both words) and write each player's `secret`. The host's screen never shows it, but they could dig it out of the browser tools, so pick someone you trust.
 
-## Loup-Garou (`loup-garou/`)
+## ذئاب القرية (`loup-garou/`)
+
+Played in French.
 
 A hidden-role werewolf game led by a narrator ("meneur"), entirely in French.
 
@@ -55,7 +61,9 @@ A hidden-role werewolf game led by a narrator ("meneur"), entirely in French.
 - The win is checked after every death. At the end everyone sees the real roles and the story of the game.
 - Data lives under `wolves/{code}`. Only the narrator can read `wolves/{code}/master` (all roles and night choices), and only the narrator can write each player's `secret`.
 
-## بدون كلام (`bedoun-kalam/`)
+## U-Act-It (`bedoun-kalam/`)
+
+Played in Arabic.
 
 A multiplayer charades game with Egyptian movies, plays, songs and TV series, played on everyone's phone.
 

@@ -38,7 +38,7 @@ const norm = w => String(w || "").toLowerCase().normalize("NFD").replace(/[\u030
 const amAlive = () => !!pub?.players?.[me]?.inRound && pub.players[me].alive !== false;
 
 // ---------- pieces ----------
-const logo = sub => `<div class="logo">Impostor<small>${sub || ""}</small></div>`;
+const logo = sub => `<div class="logo"><bdi class="ar" dir="rtl" lang="ar">في حد غريب في وسطينا!</bdi><small>${sub || ""}</small></div>`;
 const shell = (inner, cls = "") => `<div class="card ${cls}"><div class="ticket">${inner}</div></div>`;
 const mask = '<div class="mask" aria-hidden="true">🕵️</div>';
 
