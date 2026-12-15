@@ -2,6 +2,16 @@
 
 Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
 
+## Patate Chaude (`patate/`)
+
+An original team card game in French for 4–8 players, each holding a secret hand on their own phone. Goal: be the team that gets rid of its potatoes first.
+
+- Lobby: the host forms random teams of 2 (one team of 3 if odd) and can reshuffle them; players sit alternating teams.
+- Everyone starts with 8 cards from an 80-card deck. Each turn, everyone picks one card (and a target if it needs one) at the same time; when all are ready, the cards resolve in order of their number (1 to 10), ties in table order starting from a seat that moves each turn.
+- Cards: 🧤 1 Gant de cuisine (cards aimed at you do nothing), 🧊 2 Congélo (cancel an opponent's card this turn), 🪞 3 Ricochet (the next card aimed at you is cancelled and its author draws 1), 👉 4 Refile (give a random card to an opponent), 🤝 5 Passe décisive (your teammate gives a random card to an opponent), 🍟 6 Fournée (an opponent draws 2), 🥣 7 Purée (discard one more), 🔄 8 Échange (swap hands with anyone), 🌀 9 Tourbillon (every hand moves one seat on), 🥔 10 Patate (no effect).
+- After a turn, if a player has 1 card or fewer, their team wins (tie: fewest cards in total over the team). Otherwise, every 2nd turn everyone draws 1. Balance was checked with a simulation: games last about 8–12 turns with 2–4% ties.
+- The host's phone holds the deck and resolves the turns: `patate/{code}/master` (deck, all hands) and `picks` (the cards chosen this turn) are readable only by the host; each `secret/{uid}` (your hand) only by you. If someone is gone, the host can resolve the turn without them.
+
 ## أتوبيس كومبليت (`otobis/`)
 
 The letter game (Stop! / Petit Bac) for 2–20 players, each on their own phone. The host picks the language in the lobby: Arabic, French or English (interface, categories and letters follow it; the join screen has its own switch).
