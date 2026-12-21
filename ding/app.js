@@ -125,7 +125,75 @@ const PUZZLES = [
   { a: "World without end", h: "WORL" },
   { a: "Crossword", h: S("strike", "WORD") },
   { a: "No way", h: S("strike", "WAY") },
-];
+].map(p => ({ c: "gen", ...p }));
+
+// Countries and brands: emoji and letters that sound out the name. No logos, only words and everyday emoji.
+const C = (col, t) => `<span style="color:${col}">${t}</span>`;
+PUZZLES.push(...[
+  { a: "Turkey", h: "🦃" },
+  { a: "Iceland", h: "🧊 LAND" },
+  { a: "Chile", h: "🌶️" },
+  { a: "Wales", h: "🐋 🐋" },
+  { a: "Japan", h: "JA 🍳" },
+  { a: "Iran", h: "I 🏃" },
+  { a: "Norway", h: "🚫 WAY" },
+  { a: "Togo", h: "2 GO" },
+  { a: "Spain", h: "S 🤕" },
+  { a: "Germany", h: "🦠 ANY" },
+  { a: "Panama", h: "🍳 A MA" },
+  { a: "Canada", h: "🥫 A DA" },
+  { a: "Bahrain", h: "BAH 🌧️" },
+  { a: "Ireland", h: "😠 LAND" },
+  { a: "Holland", h: "🕳️ LAND" },
+  { a: "Kuwait", h: "Q ⏳" },
+  { a: "Oman", h: "O 👨" },
+  { a: "Nepal", h: "🦵 PAL" },
+  { a: "Thailand", h: "👔 LAND" },
+  { a: "Taiwan", h: "👔 1" },
+  { a: "Belgium", h: "🔔 GUM" },
+  { a: "Ukraine", h: "U 🏗️" },
+  { a: "Uganda", h: "U 🪿" },
+  { a: "Haiti", h: "👋 🍵" },
+  { a: "Sweden", h: "🍬 DEN" },
+  { a: "Egypt", h: "🥚 YPT" },
+  { a: "Cuba", h: "Q 🐑" },
+  { a: "Tonga", h: "👅 A" },
+  { a: "Brunei", h: "🍺 🐴" },
+  { a: "Qatar", h: "🐱 TAR" },
+  { a: "Malta", h: "MALT A" },
+].map(p => ({ c: "country", ...p })), ...[
+  { a: "Apple", h: "🍎" },
+  { a: "Shell", h: "🐚" },
+  { a: "Starbucks", h: "⭐ 🦌🦌" },
+  { a: "Facebook", h: "😀 📖" },
+  { a: "Snapchat", h: "🫰 💬" },
+  { a: "YouTube", h: "U 🧪" },
+  { a: "Microsoft", h: S("tiny", "SOFT") },
+  { a: "Burger King", h: "🍔 👑" },
+  { a: "Red Bull", h: C("#d61f26", "BULL") },
+  { a: "Dove", h: "🕊️" },
+  { a: "Firefox", h: "🔥 🦊" },
+  { a: "Bluetooth", h: C("#1f5fd6", "TOOTH") },
+  { a: "Windows", h: "🪟 🪟" },
+  { a: "KitKat", h: "🧰 🐱" },
+  { a: "Milky Way", h: "🥛 WAY" },
+  { a: "Lego", h: "🦵 O" },
+  { a: "WhatsApp", h: "❓ APP" },
+  { a: "Subway", h: O("&nbsp;", "WAY") },
+  { a: "Pizza Hut", h: "🍕 🛖" },
+  { a: "Mango", h: "🥭" },
+  { a: "Airbnb", h: "💨 🛏️ 🍳" },
+  { a: "PayPal", h: "💸 👫" },
+  { a: "Netflix", h: "🥅 🎬" },
+  { a: "Monster", h: "👹" },
+  { a: "BlackBerry", h: "⚫ 🫐" },
+  { a: "Sprite", h: "🧚" },
+  { a: "Orange", h: "🍊" },
+  { a: "Galaxy", h: "🌌" },
+  { a: "Carrefour", h: "🚗 4" },
+  { a: "Mini", h: S("sm", "🚗") },
+].map(p => ({ c: "brand", ...p })));
+const CATS = { gen: "💬 Sayings", country: "🌍 Countries", brand: "🏷️ Brands", mix: "🎲 Mix" };
 
 // ---------- state ----------
 let db, me;
@@ -140,13 +208,13 @@ const puzzle = () => PUZZLES[pub?.pz] || PUZZLES[0];
 const locked = () => pub?.locked || {};
 const active = () => players().filter(p => p.online !== false && !locked()[p.id]);
 const iDinged = () => myPick && myPick.g === pub?.game && myPick.q === pub?.q;
-const cfg = () => ({ n: pub?.cfg?.n || 15, sec: pub?.cfg?.sec || 60 });
+const cfg = () => ({ n: pub?.cfg?.n || 15, sec: pub?.cfg?.sec || 60, cat: CATS[pub?.cfg?.cat] ? pub.cfg.cat : "gen" });
 const secsLeft = () => !pub || pub.reveal ? 0 : pub.buzz || pub.ends == null ? Math.ceil((pub.left || 0) / 1000) : Math.min(cfg().sec, Math.max(0, Math.ceil((pub.ends - db.now()) / 1000)));
 
 // ---------- views ----------
 const logo = sub => `<div class="logo">🔔 Ding It!<small>${sub}</small></div>`;
 const board = (big = "") => `<div class="rb ${big}">${puzzle().h}</div>`;
-const meta = () => `<div class="meta"><span>Puzzle ${pub.q} of ${pub.n}</span>${pub.reveal ? "" : `<span class="timer" id="timer">${secsLeft()}</span>`}</div>`;
+const meta = () => `<div class="meta"><span>${CATS[puzzle().c]} · ${pub.q} of ${pub.n}</span>${pub.reveal ? "" : `<span class="timer" id="timer">${secsLeft()}</span>`}</div>`;
 function scores(title = "Scores") {
   const rs = ranked();
   return `<section class="panel"><h3>${title}</h3><ul class="table">${rs.map((p, i) => `<li class="${p.id === me ? "me" : ""} ${pub.buzz === p.id ? "on" : ""}"><span class="r">${i + 1}</span>
@@ -162,7 +230,7 @@ function status() {
 }
 const rules = () => `<section class="panel rules"><details><summary>How to play</summary><ol>
   <li>One person creates the game and is the <b>quizmaster</b>: their phone shows the answer, so they don't play. Everyone else joins with the code or the QR code.</li>
-  <li>A word puzzle appears on every phone (and on the TV, if you open the screen view). The way the words are placed is the clue: <b>STAND over I</b> reads "I understand".</li>
+  <li>A word puzzle appears on every phone (and on the TV, if you open the screen view). The way the words are placed is the clue: <b>STAND over I</b> reads "I understand". Pick a category in the lobby: sayings, countries, brands, or a mix. Countries and brands are mostly emoji that sound out the name: <b>🦠 ANY</b> is Germany.</li>
   <li>Know it? Hit the <b>bell</b>. The first one to ding says the answer out loud.</li>
   <li>The quizmaster taps ✓ or ✗. Right: +1 point. Wrong: you're out for this puzzle and the next person who dinged gets a go.</li>
   <li>The clock pauses while someone answers. When it runs out, the answer is shown and nobody scores.</li>
@@ -183,12 +251,13 @@ const VIEWS = {
     return `<div class="stage two"><div class="card">${logo(isHost() ? "You're the quizmaster" : "Waiting for players")}
       <label>Game code</label><div class="code">${code}</div>${shareBlock(roomLink())}
       <label>Players (${n} of ${MAX_PLAYERS})</label><div class="players">${ps.map(p => `<span class="${p.online === false ? "off" : ""}">${esc(p.name)}${isHost() ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}</span>`).join("") || '<span class="off">Nobody yet</span>'}</div>
-      ${isHost() ? `<label>Puzzles</label><div class="seg">${ROUNDS.map(r => `<button data-a="cfg" data-id="n:${r}" aria-pressed="${c.n === r}">${r}</button>`).join("")}</div>
+      ${isHost() ? `<label>Category</label><div class="seg">${Object.entries(CATS).map(([k, v]) => `<button data-a="cfg" data-id="cat:${k}" aria-pressed="${c.cat === k}">${v}</button>`).join("")}</div>
+        <label>Puzzles</label><div class="seg">${ROUNDS.map(r => `<button data-a="cfg" data-id="n:${r}" aria-pressed="${c.n === r}">${r}</button>`).join("")}</div>
         <label>Time per puzzle</label><div class="seg">${TIMES.map(t => `<button data-a="cfg" data-id="sec:${t}" aria-pressed="${c.sec === t}">${t} s</button>`).join("")}</div>
         <button class="btn huge red" data-a="start" ${problem ? "disabled" : ""}>Start</button>${problem ? `<p class="hint">${problem}</p>` : ""}
         <button class="btn ghost wide" data-a="share" data-id="${esc(screenLink())}">📺 Link for a TV or laptop screen</button>
         <p class="hint">Open it on a big screen so everyone sees the puzzles together. It shows no answers.</p>`
-      : `<p class="hint">${esc(nameOf(pub.host))} (quizmaster) will start the game · ${c.n} puzzles, ${c.sec} s each</p>`}</div>
+      : `<p class="hint">${esc(nameOf(pub.host))} (quizmaster) will start the game · ${CATS[c.cat]} · ${c.n} puzzles, ${c.sec} s each</p>`}</div>
       <div style="display:grid;gap:18px">${rules()}${ps.some(p => p.score) ? scores("Last game") : ""}</div></div>`;
   },
 
@@ -277,9 +346,11 @@ function act(fn) { deciding = true; Promise.resolve().then(fn).catch(e => { cons
 
 function nextPuzzle(ch, q, game) {
   // Puzzles come from a shuffled deck kept by the quizmaster, so nothing repeats until the whole bank has been used.
-  let order = toArr(mst?.order), pos = mst?.pos || 0;
-  if (!order.length || pos >= order.length) { order = shuffle(PUZZLES.map((_, i) => i)); pos = 0; }
-  ch["master"] = { order, pos: pos + 1 };
+  // One deck per category; switching category starts a fresh deck.
+  const cat = cfg().cat;
+  let order = mst?.cat === cat ? toArr(mst.order) : [], pos = mst?.cat === cat ? mst.pos || 0 : 0;
+  if (!order.length || pos >= order.length) { order = shuffle(PUZZLES.map((p, i) => [p, i]).filter(([p]) => cat === "mix" || p.c === cat).map(([, i]) => i)); pos = 0; }
+  ch["master"] = { cat, order, pos: pos + 1 };
   Object.assign(ch, { "pub/q": q, "pub/pz": order[pos], "pub/buzz": null, "pub/locked": null, "pub/reveal": false, "pub/got": null, "pub/left": null, "pub/ends": db.now() + cfg().sec * 1000 + 1500, "pub/game": game });
   return ch;
 }
@@ -352,7 +423,7 @@ const A = {
     await enter(c, name);
   },
   kick(id) { if (isHost() && pub.status === "lobby") return up({ [`pub/players/${id}`]: null }); },
-  cfg(kv) { if (!isHost()) return; const [k, v] = kv.split(":"); return up({ [`pub/cfg/${k}`]: +v }); },
+  cfg(kv) { if (!isHost()) return; const [k, v] = kv.split(":"); return up({ [`pub/cfg/${k}`]: k === "cat" ? v : +v }); },
   start() {
     if (!isHost() || players().length < MIN_PLAYERS) return;
     const game = (pub.game || 0) + 1, ch = { "pub/status": "play", "pub/n": cfg().n };
