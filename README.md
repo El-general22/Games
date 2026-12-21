@@ -4,15 +4,15 @@ Party games for a group of friends, each player on their own phone. The site roo
 
 The folder names are the old game names and stay as they are so that existing links and Firebase data keep working.
 
-## Mèche courte (`meche/`)
+## Ding It! (`ding/`)
 
-An original team card game in French for 4–8 players, each holding a secret hand on their own phone. Goal: be the team that gets rid of its cards first. Firecracker theme.
+A buzzer quiz in English with picture-word puzzles (rebuses): the way words are placed is the clue (STAND over I = "I understand"). 2–12 players plus a quizmaster.
 
-- Lobby: the host forms random teams of 2 (one team of 3 if odd) and can reshuffle them; players sit alternating teams.
-- Everyone starts with 8 cards from an 80-card deck. Each turn, everyone picks one card (and a target if it needs one) at the same time; when all are ready, the cards resolve in order of their number (1 to 10), ties in table order starting from a seat that moves each turn.
-- Cards: 🪣 1 Seau d'eau (cards aimed at you do nothing), 🧯 2 Extincteur (cancel an opponent's card this turn), 🪞 3 Ricochet (the next card aimed at you is cancelled and its author draws 1), 👉 4 Refile (give a random card to an opponent), 🤝 5 Passe décisive (your teammate gives a random card to an opponent), 🎆 6 Bouquet final (an opponent draws 2), 💨 7 Pschitt (discard one more), 🔄 8 Échange (swap hands with anyone), 🌀 9 Tourbillon (every hand moves one seat on), 🧨 10 Pétard (no effect).
-- After a turn, if a player has 1 card or fewer, their team wins (tie: fewest cards in total over the team). Otherwise, every 2nd turn everyone draws 1. Balance was checked with a simulation: games last about 8–12 turns with 2–4% ties.
-- The host's phone holds the deck and resolves the turns: `patate/{code}/master` (deck, all hands; the Firebase node keeps its old name `patate`, so the published rules still apply) and `picks` (the cards chosen this turn) are readable only by the host; each `secret/{uid}` (your hand) only by you. If someone is gone, the host can resolve the turn without them.
+- The room creator is the quizmaster: their phone shows the answer and the ✓ Right / ✗ Wrong buttons, so they don't play. Settings: 10, 15 or 20 puzzles; 30, 60 or 90 s each.
+- Every phone shows the puzzle and a big bell. `?screen=CODE` opens a read-only view for a TV or laptop (big puzzle, timer, who dinged, scores, QR to join); it never shows the answer before it is revealed.
+- The first ding gets the floor (server timestamps decide). Right: +1 and the answer is shown. Wrong: that player is out for this puzzle and the next person who dinged gets a go. The clock pauses while someone answers; when it runs out, or everyone is out, the answer is shown and nobody scores.
+- 52 puzzles in `PUZZLES` at the top of `ding/app.js`, each drawn with text and a few CSS helpers (over/under line, box, vertical, raised, upside down, sizes). They are dealt from a shuffled deck so nothing repeats until the bank is used up.
+- Data reuses the Firebase node `patate` (from an earlier game) so the published rules apply unchanged: dings go to `picks/{uid}` (written by that player, read by the quizmaster), the quizmaster's phone picks the earliest one and writes `pub/buzz`; the deck order is in `master` (quizmaster only).
 
 ## قيوطة و قمبيز (`otobis/`)
 
