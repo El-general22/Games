@@ -4,6 +4,7 @@
 // The Firebase node keeps the name "patate" (from an earlier game) so the published rules apply unchanged.
 import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
+import { COUNTRIES, BRANDS } from "./packs.js?v=20261222c";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -192,7 +193,7 @@ PUZZLES.push(...[
   { a: "Galaxy", h: "🌌" },
   { a: "Carrefour", h: "🚗 4" },
   { a: "Mini", h: S("sm", "🚗") },
-].map(p => ({ c: "brand", ...p })));
+].map(p => ({ c: "brand", ...p })), ...COUNTRIES.map(p => ({ c: "country", ...p })), ...BRANDS.map(p => ({ c: "brand", ...p })));
 const CATS = { gen: "💬 Sayings", country: "🌍 Countries", brand: "🏷️ Brands", mix: "🎲 Mix" };
 
 // ---------- state ----------
@@ -230,7 +231,7 @@ function status() {
 }
 const rules = () => `<section class="panel rules"><details><summary>How to play</summary><ol>
   <li>One person creates the game and is the <b>quizmaster</b>: their phone shows the answer, so they don't play. Everyone else joins with the code or the QR code.</li>
-  <li>A word puzzle appears on every phone (and on the TV, if you open the screen view). The way the words are placed is the clue: <b>STAND over I</b> reads "I understand". Pick a category in the lobby: sayings, countries, brands, or a mix. Countries and brands are mostly emoji that sound out the name: <b>🦠 ANY</b> is Germany.</li>
+  <li>A word puzzle appears on every phone (and on the TV, if you open the screen view). The way the words are placed is the clue: <b>STAND over I</b> reads "I understand". Pick a category in the lobby: sayings, countries, brands, or a mix. Countries and brands are mostly emoji that sound out the name: <b>🦠 ANY</b> is Germany. Others give a clue (🗼 🥖 🧀), the capital city, or the name with its vowels missing (🚗 T_Y_T_ is Toyota).</li>
   <li>Know it? Hit the <b>bell</b>. The first one to ding says the answer out loud.</li>
   <li>The quizmaster taps ✓ or ✗. Right: +1 point. Wrong: you're out for this puzzle and the next person who dinged gets a go.</li>
   <li>The clock pauses while someone answers. When it runs out, the answer is shown and nobody scores.</li>

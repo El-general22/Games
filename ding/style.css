@@ -76,6 +76,7 @@ body.busy .btn{opacity:.6;pointer-events:none}
 .rb .thin{font-weight:200}
 .rb .lines{border-top:.06em solid currentColor;border-bottom:.06em solid currentColor;padding:.25em .2em}
 .rb .huge{font-size:1.55em;line-height:1}.rb .sm{font-size:.5em;line-height:1.2}.rb .tiny{font-size:.32em}
+.rb .nm{letter-spacing:.14em}
 .rb .gap{display:inline-block;width:1.6em}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
 .qrbox small{font-weight:700;opacity:.75}
