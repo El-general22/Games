@@ -2,6 +2,16 @@
 
 Party games for a group of friends, each player on their own phone. The site root (`index.html`) lists them. All games share the Firebase layer in `bedoun-kalam/db.js` and the rules in `bedoun-kalam/database.rules.json`. Loup-Garou and Impostor have their own stylesheets.
 
+## Spin the Bottle (`spin/`)
+
+A clean truth-or-dare party game in English for 3–16 players, written for a group of Egyptian friends.
+
+- Lobby: the host puts the names in seating order (↑ buttons) so the bottle points at the right people, and can switch the 🎆 New Year's Eve cards on or off.
+- Whoever's turn it is taps Spin: the bottle spins on every phone (and on the TV view at `?screen=CODE`) and stops on someone. It is fair: it picks among the players chosen the fewest times, never the spinner.
+- The chosen player picks 🗣️ Truth, 🔥 Dare or 🎲 Surprise (a "Who's most likely to…" vote, or something everyone does). For truths and dares the others vote 👍/👎: yes (or a tie) gives +1; 🐔 Chicken out counts a chicken. The chosen player spins next.
+- Cards are in `spin/cards.js` (80 truths, 60 dares, 52 "most likely", 16 everyone, 14 + 10 New Year's). `{p}` is replaced by another player's name. Cards don't repeat in a room until a list runs out.
+- Data shares the Firebase node `patate` with Ding It! (rooms carry `pub/kind: "spin"`), so the published rules apply unchanged. Votes go to `picks/{uid}`, read only by the host, whose phone counts them.
+
 ## Ding It! (`ding/`)
 
 A buzzer quiz in English with picture-word puzzles (rebuses): the way words are placed is the clue (STAND over I = "I understand"). 2–12 players plus a quizmaster.

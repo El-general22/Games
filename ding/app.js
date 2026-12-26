@@ -4,7 +4,7 @@
 // The Firebase node keeps the name "patate" (from an earlier game) so the published rules apply unchanged.
 import qrcode from "../bedoun-kalam/qrcode.js";
 import { connect, NOW, INC } from "../bedoun-kalam/db.js";
-import { COUNTRIES, BRANDS } from "./packs.js?v=20261222c";
+import { COUNTRIES, BRANDS } from "./packs.js?v=20261226";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -364,7 +364,7 @@ const up = ch => {
 async function enter(c, name) {
   store.set(KEY("name"), name);
   const room = await db.get(`patate/${c}/pub`);
-  if (!room) { err = "No game with this code. Check it and try again."; render(); return; }
+  if (!room || room.kind) { err = "No game with this code. Check it and try again."; render(); return; }
   const mine = room.players?.[me];
   if (!mine && Object.keys(room.players || {}).length > MAX_PLAYERS) { err = `This game is full (${MAX_PLAYERS} players max)`; render(); return; }
   await db.update(`patate/${c}/pub/players/${me}`, mine ? { name, online: true } : { name, score: 0, online: true, joinedAt: NOW });
