@@ -4,6 +4,10 @@ Party games for a group of friends, each player on their own phone. The site roo
 
 The folder names are the old game names and stay as they are so that existing links and Firebase data keep working.
 
+## TV screen (`tv/`)
+
+One address to keep open on a TV, tablet or laptop: pick a game (Ding It! or Spin the Bottle), type the 5-letter room code with the on-screen keypad (works with a TV remote's arrows and OK button, or a keyboard), and the page opens that game's `?screen=CODE` view. If the code belongs to the other game, it goes there anyway. Screen views have a "Change game" button back to this page and keep the device awake (Wake Lock) while open.
+
 ## Spin the Bottle (`spin/`)
 
 A clean truth-or-dare party game in English for 3–16 players, written for a group of Egyptian friends.

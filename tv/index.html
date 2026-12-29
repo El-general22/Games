@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120b26">
+<title>Games on the TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* One address to keep open on the TV: pick a game, type the room code, and the TV shows that game's big-screen view. */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0,#2c1b5c 0,transparent 55%),#120b26;color:#fff;font:18px/1.4 Nunito,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:min(1100px,100%);text-align:center}
+h1{font:400 clamp(36px,5vw,64px)/1.1 Chewy,Nunito,sans-serif;margin:0 0 6px}
+p.s{opacity:.75;margin:0 0 20px;font-size:clamp(16px,1.8vw,24px)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.game{border:0;border-radius:28px;padding:32px 20px;font:inherit;color:#fff;cursor:pointer;background:var(--c);box-shadow:0 10px 0 rgba(0,0,0,.35);outline:6px solid transparent;outline-offset:6px;transition:transform .15s}
+.game span{display:block;font-size:clamp(64px,8vw,110px);line-height:1.1}
+.game b{display:block;font:400 clamp(32px,3.6vw,52px) Chewy,Nunito,sans-serif}
+.game small{display:block;opacity:.85;font-weight:800;margin-top:4px}
+button:focus-visible,.game:focus{outline:6px solid #ffd34d;outline-offset:6px}
+.game:focus,.game:hover{transform:scale(1.04)}
+.slots{display:flex;justify-content:center;gap:14px;margin:8px 0 14px}
+.slots div{width:clamp(50px,min(7vw,12vh),96px);aspect-ratio:.8;border-radius:16px;background:#fff;color:#1d1530;display:grid;place-items:center;font:400 clamp(40px,5vw,72px) Chewy,Nunito,sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.slots div.cur{outline:5px solid #ffd34d}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;max-width:820px;margin:0 auto}
+.keys button{min-height:clamp(40px,min(6.5vw,7.5vh),76px);border-radius:14px;border:0;background:#2e2350;color:#fff;font:900 clamp(22px,2.6vw,34px) Nunito,sans-serif;cursor:pointer}
+.keys button.wide{grid-column:span 2}.keys button.go{grid-column:span 4;background:#2f9a55}.keys button.del{grid-column:span 2;background:#6b2b45}
+.keys button:focus{background:#ffd34d;color:#1d1530}
+.bar{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.bar button{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:10px 22px;font:800 18px Nunito,sans-serif;cursor:pointer}
+.err{color:#ffb4c0;font-weight:900;min-height:1.5em;margin:0 0 12px;font-size:22px}
+.pick{font:400 clamp(28px,3vw,44px) Chewy,Nunito,sans-serif;margin:0 0 4px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+import { connect } from "../bedoun-kalam/db.js";
+
+// Games that have a big-screen view (?screen=CODE). Ding It! rooms have no "kind"; Spin the Bottle rooms have kind "spin".
+const GAMES = [
+  { id: "ding", path: "../ding/", e: "🔔", n: "Ding It!", d: "Word puzzles", c: "#e5383b" },
+  { id: "spin", path: "../spin/", e: "🍾", n: "Spin the Bottle", d: "Truth, dare & surprises", c: "#5b3cc4" },
+];
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", LEN = 5;
+const LOCAL = new URLSearchParams(location.search).has("local");
+const app = document.getElementById("app");
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let game = null, code = "", err = "", db = null, busy = false;
+
+function render() {
+  if (!game) {
+    app.innerHTML = `<h1>📺 Games on the TV</h1><p class="s">Pick the game you're playing</p>
+      <div class="games">${GAMES.map(g => `<button class="game" data-g="${g.id}" style="--c:${g.c}"><span>${g.e}</span><b>${g.n}</b><small>${g.d}</small></button>`).join("")}</div>`;
+    const last = store.get("tv-game"), el = app.querySelector(`[data-g="${last}"]`) || app.querySelector(".game");
+    el.focus(); return;
+  }
+  const g = GAMES.find(x => x.id === game);
+  app.innerHTML = `<p class="pick">${g.e} ${g.n}</p><p class="s">Type the game code shown on the host's phone</p>
+    <div class="slots">${Array.from({ length: LEN }, (_, i) => `<div class="${i === code.length ? "cur" : ""}">${code[i] || ""}</div>`).join("")}</div>
+    <p class="err">${err}</p>
+    <div class="keys">${[...ABC].map(k => `<button data-k="${k}">${k}</button>`).join("")}<button class="del" data-k="del">⌫</button><button class="wide" data-k="clear">Clear</button><button class="go" data-k="go">${busy ? "…" : "Show ▶"}</button></div>
+    <div class="bar"><button data-k="back">← Choose another game</button></div>`;
+}
+
+async function go() {
+  if (code.length !== LEN || busy) { err = `The code has ${LEN} letters`; render(); focusKey("go"); return; }
+  busy = true; err = ""; render(); focusKey("go");
+  try {
+    db ||= await connect();
+    const room = await db.get(`patate/${code}/pub`);
+    busy = false;
+    if (!room || !room.host) { err = "No game with this code. Check it on the host's phone."; render(); focusKey("go"); return; }
+    // Go to the game this room really belongs to, even if the other one was picked.
+    const g = GAMES.find(x => x.id === (room.kind === "spin" ? "spin" : "ding"));
+    location.href = `${g.path}?${LOCAL ? "local=1&" : ""}screen=${code}`;
+  } catch (e) { console.error(e); busy = false; err = "Can't connect. Check the TV's internet and try again."; render(); focusKey("go"); }
+}
+const focusKey = k => app.querySelector(`[data-k="${k}"]`)?.focus();
+function press(k) {
+  if (k === "back") { game = null; code = ""; err = ""; render(); return; }
+  if (k === "go") return go();
+  if (k === "del") code = code.slice(0, -1); else if (k === "clear") code = ""; else if (code.length < LEN) code += k;
+  err = ""; render(); focusKey(code.length === LEN ? "go" : k);
+}
+
+app.addEventListener("click", e => {
+  const g = e.target.closest("[data-g]"); if (g) { game = g.dataset.g; store.set("tv-game", game); code = ""; err = ""; render(); focusKey("A"); return; }
+  const k = e.target.closest("[data-k]"); if (k) press(k.dataset.k);
+});
+
+// Remote and keyboard: arrows move between buttons, Enter presses, letters and digits type, Backspace deletes.
+addEventListener("keydown", e => {
+  const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (dirs[e.key]) {
+    e.preventDefault();
+    const [dx, dy] = dirs[e.key], all = [...app.querySelectorAll("button")], cur = document.activeElement;
+    if (!all.includes(cur)) { all[0]?.focus(); return; }
+    const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bd = Infinity;
+    for (const b of all) {
+      if (b === cur) continue;
+      const q = b.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy;
+      const along = x * dx + y * dy; if (along <= 4) continue;
+      const d = along + Math.abs(dx ? y : x) * 2.5;
+      if (d < bd) { bd = d; best = b; }
+    }
+    best?.focus(); return;
+  }
+  if (!game) return;
+  const k = e.key.toUpperCase();
+  if (k === "BACKSPACE") { e.preventDefault(); press("del"); }
+  else if (k.length === 1 && ABC.includes(k)) press(k);
+  else if (k === "ESCAPE") press("back");
+});
+
+// Keep the TV, tablet or laptop awake while this page is open.
+let lock = null;
+const awake = async () => { try { if (document.visibilityState === "visible" && !lock) { lock = await navigator.wakeLock?.request("screen"); lock?.addEventListener("release", () => { lock = null; }); } } catch {} };
+document.addEventListener("visibilitychange", awake); awake();
+
+render();
+</script>
+</body>
+</html>
