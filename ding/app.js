@@ -237,6 +237,7 @@ const rules = () => `<section class="panel rules"><details><summary>How to play<
   <li>The clock pauses while someone answers. When it runs out, the answer is shown and nobody scores.</li>
   </ol></details></section>`;
 const roomLink = () => location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "room=" + code;
+const tvHome = () => "../tv/" + (LOCAL ? "?local=1" : "");
 const screenLink = () => location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "screen=" + code;
 
 const VIEWS = {
@@ -256,8 +257,7 @@ const VIEWS = {
         <label>Puzzles</label><div class="seg">${ROUNDS.map(r => `<button data-a="cfg" data-id="n:${r}" aria-pressed="${c.n === r}">${r}</button>`).join("")}</div>
         <label>Time per puzzle</label><div class="seg">${TIMES.map(t => `<button data-a="cfg" data-id="sec:${t}" aria-pressed="${c.sec === t}">${t} s</button>`).join("")}</div>
         <button class="btn huge red" data-a="start" ${problem ? "disabled" : ""}>Start</button>${problem ? `<p class="hint">${problem}</p>` : ""}
-        <button class="btn ghost wide" data-a="share" data-id="${esc(screenLink())}">📺 Link for a TV or laptop screen</button>
-        <p class="hint">Open it on a big screen so everyone sees the puzzles together. It shows no answers.</p>`
+        <p class="hint">📺 On a TV, tablet or laptop, open <b>${esc(location.host)}/tv</b>, pick this game and type <b>${code}</b>. It never shows answers.</p>`
       : `<p class="hint">${esc(nameOf(pub.host))} (quizmaster) will start the game · ${CATS[c.cat]} · ${c.n} puzzles, ${c.sec} s each</p>`}</div>
       <div style="display:grid;gap:18px">${rules()}${ps.some(p => p.score) ? scores("Last game") : ""}</div></div>`;
   },
@@ -292,7 +292,7 @@ const VIEWS = {
   },
 
   screen: () => {
-    if (!pub) return `<div class="card">${logo("No game with this code")}<p class="hint">Check the link and reload.</p></div>`;
+    if (!pub) return `<div class="card">${logo("No game with this code")}<p class="hint">The game may have ended, or the code is wrong.</p><a class="btn wide" href="${tvHome()}">📺 Enter another code</a></div>`;
     if (pub.status === "lobby") return `<div class="stage two"><div class="card">${logo("Scan to join, or go to the link")}
       <div class="code">${code}</div>${shareBlock(roomLink())}</div>${scores("Players")}</div>`;
     if (pub.status === "over") return VIEWS.over();
@@ -307,7 +307,7 @@ function render() {
   else if (pub.status === "play") view = isHost() ? "host" : "play";
   else view = pub.status;
   document.body.classList.toggle("screen", !!SCREEN);
-  top.innerHTML = SCREEN ? `<span>📺 Screen · game <b>${esc(SCREEN)}</b></span>` : view === "join" ? "" : `<span>Game <b>${code}</b> · ${esc(nameOf(me))}${isHost() ? " · quizmaster" : ""}</span><button data-a="leave">Leave</button>`;
+  top.innerHTML = SCREEN ? `<span>📺 Screen · game <b>${esc(SCREEN)}</b></span><a href="${tvHome()}">Change game</a>` : view === "join" ? "" : `<span>Game <b>${code}</b> · ${esc(nameOf(me))}${isHost() ? " · quizmaster" : ""}</span><button data-a="leave">Leave</button>`;
   const typed = { nm: document.getElementById("nm")?.value, cd: document.getElementById("cd")?.value };
   const html = (VIEWS[view] || VIEWS.join)();
   if (app.dataset.html !== html) {
@@ -480,7 +480,13 @@ function toast(msg) {
 (async () => {
   try { db = await connect(); me = db.uid; }
   catch (e) { console.error(e); app.innerHTML = `<div class="card">${logo("Can't connect")}<p class="hint">Check your connection and try again.</p></div>`; return; }
-  if (SCREEN) { listen(SCREEN); render(); return; }
+  if (SCREEN) {
+    // Keep the TV, tablet or laptop awake while it shows the game.
+    let lock = null;
+    const awake = async () => { try { if (document.visibilityState === "visible" && !lock) { lock = await navigator.wakeLock?.request("screen"); lock?.addEventListener("release", () => { lock = null; }); } } catch {} };
+    document.addEventListener("visibilitychange", awake); awake();
+    listen(SCREEN); render(); return;
+  }
   const saved = store.get(KEY("room"));
   if (saved && !QS.get("room")) try {
     const room = await db.get(`patate/${saved}/pub`);

@@ -61,6 +61,7 @@ const rules = () => `<section class="panel rules"><details><summary>How to play<
   <li>The chosen player spins next. Play as long as you like; the scores keep going.</li>
   </ol></details></section>`;
 const roomLink = () => location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "room=" + code;
+const tvHome = () => "../tv/" + (LOCAL ? "?local=1" : "");
 const screenLink = () => location.origin + location.pathname + "?" + (LOCAL ? "local=1&" : "") + "screen=" + code;
 
 function lastHtml() {
@@ -132,7 +133,7 @@ const VIEWS = {
         ${isHost() ? `${i > 0 ? `<button data-a="move" data-id="${p.id}" aria-label="Move ${esc(p.name)} up">↑</button>` : ""}${p.id !== me ? `<button class="x" data-a="kick" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>` : ""}` : ""}</li>`).join("")}</ol>
       ${isHost() ? `<button class="toggle" data-a="ny" aria-pressed="${nyOn()}">🎆 New Year's Eve cards <b>${nyOn() ? "On" : "Off"}</b></button>
         <button class="btn huge gold" data-a="start" ${problem ? "disabled" : ""}>Start</button>${problem ? `<p class="hint">${problem}</p>` : ""}
-        <button class="btn ghost wide" data-a="share" data-id="${esc(screenLink())}">📺 Link for a TV or laptop screen</button>`
+        <p class="hint">📺 On a TV, tablet or laptop, open <b>${esc(location.host)}/tv</b>, pick this game and type <b>${code}</b>. It never shows answers.</p>`
       : `<p class="hint">${esc(nameOf(pub.host))} will start the game</p>`}</div>
       ${rules()}${ps.some(p => p.score || p.chicken) ? scores("Last game") : ""}</div>`;
   },
@@ -140,7 +141,7 @@ const VIEWS = {
   play: () => `<div class="stage"><div class="card">${playHtml()}</div>${scores()}${isHost() ? `<button class="btn ghost wide" data-a="lobby" style="margin:0">Back to the lobby</button>` : ""}</div>`,
 
   screen: () => {
-    if (!pub) return `<div class="card">${logo("No game with this code")}<p class="hint">Check the link and reload.</p></div>`;
+    if (!pub) return `<div class="card">${logo("No game with this code")}<p class="hint">The game may have ended, or the code is wrong.</p><a class="btn wide" href="${tvHome()}">📺 Enter another code</a></div>`;
     if (pub.status === "lobby") return `<div class="stage"><div class="card">${logo("Scan to join")}<div class="code">${code}</div>${shareBlock(roomLink())}</div></div>`;
     const c = card();
     let body = "";
@@ -180,7 +181,7 @@ function render() {
   else if (!(code && pub && pub.players?.[me])) view = "join";
   else view = pub.status === "play" ? "play" : "lobby";
   document.body.classList.toggle("screen", !!SCREEN);
-  top.innerHTML = SCREEN ? `<span>📺 Screen · game <b>${esc(SCREEN)}</b></span>` : view === "join" ? "" : `<span>Game <b>${code}</b> · ${esc(nameOf(me))}</span><button data-a="leave">Leave</button>`;
+  top.innerHTML = SCREEN ? `<span>📺 Screen · game <b>${esc(SCREEN)}</b></span><a href="${tvHome()}">Change game</a>` : view === "join" ? "" : `<span>Game <b>${code}</b> · ${esc(nameOf(me))}</span><button data-a="leave">Leave</button>`;
   const typed = { nm: document.getElementById("nm")?.value, cd: document.getElementById("cd")?.value };
   const html = (VIEWS[view] || VIEWS.join)();
   if (app.dataset.html !== html) {
@@ -369,7 +370,13 @@ function toast(msg) {
 (async () => {
   try { db = await connect(); me = db.uid; }
   catch (e) { console.error(e); app.innerHTML = `<div class="card">${logo("Can't connect")}<p class="hint">Check your connection and try again.</p></div>`; return; }
-  if (SCREEN) { listen(SCREEN); render(); return; }
+  if (SCREEN) {
+    // Keep the TV, tablet or laptop awake while it shows the game.
+    let lock = null;
+    const awake = async () => { try { if (document.visibilityState === "visible" && !lock) { lock = await navigator.wakeLock?.request("screen"); lock?.addEventListener("release", () => { lock = null; }); } } catch {} };
+    document.addEventListener("visibilitychange", awake); awake();
+    listen(SCREEN); render(); return;
+  }
   const saved = store.get(KEY("room"));
   if (saved && !QS.get("room")) try {
     const room = await db.get(`patate/${saved}/pub`);
